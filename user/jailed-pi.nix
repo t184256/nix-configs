@@ -459,6 +459,7 @@ let
 
     Read all the skills that are plausibly relevant to the task at hand
     right away. As the scope creeps, read more skills.
+    If you fail to read them yourself, they might be force-loaded automatically.
   '';
 
   # https://alexdav.id/projects/jail-nix/combinators/
