@@ -23,7 +23,7 @@ let
     $ORIGIN        unboiled.info.
     $TTL           1800
     @              IN SOA    a.ns.unboiled.info. admin.unboiled.info. (
-                                 2026112001; serial number
+                                 2026112901; serial number
                                  360       ; refresh
                                  90        ; retry
                                  120960    ; expire
@@ -74,6 +74,7 @@ let
     social          IN CNAME loquat
     syncthing-relay IN CNAME duckweed
     meshcentral     IN CNAME duckweed
+    saves           IN CNAME duckweed
     ipfs            IN CNAME duckweed
     s               IN CNAME sloe
     meet            IN CNAME duckweed

@@ -1,0 +1,27 @@
+diff --git a/relay/server.go b/relay/server.go
+index 1bedeb9..1685d89 100644
+--- a/relay/server.go
++++ b/relay/server.go
+@@ -14,6 +14,7 @@ import (
+ 	"io"
+ 	"net"
+ 	"net/http"
++	"os"
+ 	"strings"
+ 	"sync"
+ 	"sync/atomic"
+@@ -259,6 +260,14 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
+ 		conn.Close(websocket.StatusCode(4001), "Missing 'room' parameter")
+ 		return
+ 	}
++	// restrict itself to just a single room from "$CREDENTIALS_DIRECTORY/room".
++	if d := os.Getenv("CREDENTIALS_DIRECTORY"); d != "" {
++		allowed, err := os.ReadFile(d + "/room")
++		if err != nil || roomCode != strings.TrimSpace(string(allowed)) {
++			conn.Close(websocket.StatusCode(4003), "Room not allowed")
++			return
++		}
++	}
+ 
+ 	c := &client{conn: conn, deviceName: deviceName, send: make(chan []byte, sendQueueSlots), srv: s}
+ 
