@@ -12,6 +12,7 @@
     ./trackball.nix
     ./egpu.nix
     ./prefer-igpu.nix
+    ./dgpu-unlock.nix
     ./network.nix
     ../../nixos/services/nebula ../../nixos/services/nebula/2024.nix
     ../../nixos/services/nps.nix
@@ -38,7 +39,8 @@
 
   nixpkgs.config.allowUnfreePredicate = pkg:
     lib.hasPrefix "nvidia" (lib.getName pkg) ||
-    lib.hasPrefix "cuda" pkg.name;
+    lib.hasPrefix "cuda" (lib.getName pkg) ||
+    lib.hasPrefix "gpu-unlock-firmware" (lib.getName pkg);
   # scripts.nix:1202 in nixpkgs compares pythonPackages != pkgs.pypy2Packages,
   # which forces pypy2Packages evaluation. sigh.
   nixpkgs.config.permittedInsecurePackages =
