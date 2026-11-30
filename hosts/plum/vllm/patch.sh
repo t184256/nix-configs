@@ -9,7 +9,11 @@
 #   * the sm_86 tuning patch (patches/sm86-tune.diff, fuzz 0)
 #   * effort-budget.diff: per-level thinking budgets for the named
 #     reasoning_effort levels (fuzz 0)
-#   * py_compile of the touched files
+#   * build _inkling_sm80_cuda.so (csrc/build.sh; needs nvcc, in-image),
+#     cached under a key of image+sm86 so it compiles once per pin
+#   * prebuild the nvlink all-gather extension (tp2_nvlink.prebuild),
+#     ninja-cached by load_inline under TORCH_EXTENSIONS_DIR
+#   * py_compile of every file the patches report touching as a quick check
 #
 # Idempotent via a marker file, so a systemd restart of the same container
 # does not re-apply. All inputs are mounted from the store; no network.
@@ -51,34 +55,42 @@ done
 install -m 0644 "$sm86/patches/draft_vocab_rank.json" \
     "$site/vllm/models/inkling2/draft_vocab_rank.json"
 
-python3 "$sm86/patches/apply_sm86_patch.py" "$site"
-patch -p1 --fuzz=0 -d "$site" < "$sm86/patches/sm86-tune.diff"
-patch -p1 --fuzz=0 -d "$site" < "$sm86/patches/effort-budget.diff"
+touched=$(mktemp)
+trap 'rm -f "$touched"' EXIT
 
-# the sources the anchored edits and the tuning patch touch
-for f in \
-    vllm/models/inkling2/quant_config.py \
-    vllm/models/inkling2/nvidia/ops/conv_mix.py \
-    vllm/models/inkling2/nvidia/ops/linear.py \
-    vllm/models/inkling2/nvidia/vision.py \
-    vllm/models/inkling2/nvidia/attention.py \
-    vllm/models/inkling2/nvidia/dspark.py \
-    vllm/models/inkling2/speculator.py \
-    vllm/models/inkling2/nvidia/ops/sconv.py \
-    vllm/models/inkling/nvidia/sconv_swa_attn.py \
-    vllm/models/inkling2/nvidia/loop.py \
-    vllm/models/inkling2/nvidia/ops/gemv.py \
-    vllm/models/inkling2/nvidia/ops/moe_sm90.py \
-    vllm/models/inkling2/nvidia/ops/moe_align_small.py \
-    vllm/models/inkling2/nvidia/ops/attention_sm90.py \
-    vllm/v1/core/sched/scheduler.py \
-    vllm/v1/spec_decode/dynamic/adaptive_k.py \
-    triton/language/extra/cuda/gdc.py \
-    triton/backends/nvidia/compiler.py \
-    vllm/entrypoints/openai/chat_completion/protocol.py
-do
+python3 "$sm86/patches/apply_sm86_patch.py" "$site" \
+    | sed -nE 's/^patched: (.*\.py)$/\1/p' >"$touched"
+{
+    patch -p1 --fuzz=0 -d "$site" < "$sm86/patches/sm86-tune.diff"
+    patch -p1 --fuzz=0 -d "$site" < "$sm86/patches/effort-budget.diff"
+} | sed -nE 's/^patching file (.*\.py)$/\1/p' >>"$touched"
+
+while read -r f; do
+    [ -f "$site/$f" ] || { echo "missing $f (reported patched)" >&2; exit 1; }
     python3 -m py_compile "$site/$f"
-done
+done < <(sort -u "$touched")
+
+# _inkling_sm80_cuda: compile once per key, then reuse.
+# SM86_EXT_DIR is the keyed subdir of the persisted /var/cache/vllm-exts mount;
+# tp2_nvlink prebuild below needs no such gate because load_inline
+# ninja-caches under TORCH_EXTENSIONS_DIR, which sits in the same tree.
+sm80="$site/vllm/models/inkling2/_sm80"
+extdir="${SM86_EXT_DIR:-$sm80}"
+if [ "$extdir" != "$sm80" ] \
+    && ls "$extdir"/_inkling_sm80_cuda*.so >/dev/null 2>&1; then
+    cp -p "$extdir"/_inkling_sm80_cuda*.so "$sm80/"
+    echo "sm86: reused cached _inkling_sm80_cuda (${SM86_EXT_DIR##*/})"
+else
+    OUT_DIR="$extdir" bash "$sm86/csrc/build.sh"
+    if [ "$extdir" != "$sm80" ]; then
+        cp -p "$extdir"/_inkling_sm80_cuda*.so "$sm80/"
+    fi
+fi
+
+python3 - <<'PY'
+import vllm.distributed.device_communicators.tp2_nvlink as m
+m.prebuild("8.6")
+PY
 
 touch "$site/.sm86-patched"
-echo "sm86: patched"
+echo "sm86: patched and built"

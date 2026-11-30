@@ -7,31 +7,88 @@
 # The overarching goal is having an interactive machine (>120 tg)
 # so that it can supplement the more batch-oriented grapefruit.
 
-# bench-vllm --nothink:
+# bench-vllm --think:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     256    0.067s     3837        211.5   2035
-#   8192    8192    1.133s     7230        192.7   2039
-#  16384   16384    2.294s     7143        204.7   2040
-#  32768   32768    4.774s     6863        183.8   2038
-#  65536   65536   10.429s     6284        160.1   2039
-# 131072  131072   25.012s     5240        149.8   2038
-# 196608  196608   43.940s     4474        140.5   2035
-# 262144  262144   67.222s     3900        125.5   2030
-# 325632  325632   93.908s     3468        122.5   2036
+#    256     256    0.072s     3568        214.0   2034
+#   8192    8192    1.149s     7129        211.2   2039
+#  16384   16384    2.339s     7005        204.4   2038
+#  32768   32768    4.880s     6715        190.7   2036
+#  65536   65536   10.627s     6167        185.1   2038
+# 131072  131072   24.761s     5294        164.6   2032
+# 196608  196608   42.473s     4629        157.0   2038
+# 262144  262144   63.701s     4115        138.6   2036
+# 325632  325632   87.679s     3714        139.2   2036
 
 # bench-vllm --nothink:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     256    0.066s     3853        200.5   2037
-#   8192    8192    1.132s     7236        218.1   2040
-#  16384   16384    2.296s     7136        173.1   2031
-#  32768   32768    4.783s     6851        178.6   2037
-#  65536   65536   10.471s     6259        176.6   2035
-# 131072  131072   25.215s     5198        157.7   2036
-# 196608  196608   44.012s     4467        161.0   2041
-# 262144  262144   67.286s     3896        131.6   2026
-# 325632  325632   94.034s     3463        121.7   2037
+#    256     256    0.074s     3455        211.8   2025
+#   8192    8192    1.149s     7132        198.2   2034
+#  16384   16384    2.337s     7009        196.8   2038
+#  32768   32768    4.879s     6716        195.4   2034
+#  65536   65536   10.629s     6166        185.9   2037
+# 131072  131072   24.760s     5294        165.4   2038
+# 196608  196608   42.442s     4632        140.2   2035
+# 262144  262144   63.683s     4116        158.6   2036
+# 325632  325632   87.682s     3714        127.6   2029
 
-# bench-vllm --think --concurrency 2: (TBD)
+# bench-vllm --think --concurrency 2:
+# target      pp      ttft   avg pp   decode tps    gen
+#    256     256    0.135s     1900        187.8   2034
+#    256     256    0.129s     1984        180.9   2033
+#    256     256    0.135s     1900        174.0   2032
+#    256     256    0.129s     1984        171.4   2031
+#    256     256    0.132s     1933        174.0   2030
+#    256     256    0.128s     2001        174.3   2030
+#   8192    8192    2.333s     3511        171.2   2035
+#   8192    8192    1.805s     4965        167.1   2034
+#   8192    8192    1.278s     6410        166.4   2035
+#   8192    8192    1.806s     4960        165.0   2034
+#   8192    8192    2.333s     3511        166.4   2035
+#   8192    8192    1.806s     4960        165.0   2036
+#  16384   16384    2.469s     6636        146.7   2037
+#  16384   16384    3.592s     5055        152.9   2036
+#  16384   16384    2.476s     6617        159.2   2037
+#  16384   16384    3.596s     5046        161.2   2037
+#  16384   16384    2.476s     6617        159.2   2037
+#  16384   16384    3.596s     5046        161.2   2037
+#  32768   32768    5.046s     6494        120.2   2037
+#  32768   32768    7.432s     4916        139.3   2038
+#  32768   32768    5.046s     6493        120.2   2037
+#  32768   32768    7.432s     4916        136.3   2037
+#  32768   32768    5.046s     6493        120.2   2037
+#  32768   32768    7.432s     4916        136.3   2038
+#  65536   65536   21.396s     3063        148.5   2036
+#  65536   65536   16.087s     4572        117.9   2035
+#  65536   65536   10.778s     6080         87.3   2036
+#  65536   65536   16.087s     4572        113.4   2036
+#  65536   65536   21.396s     3063        139.6   2036
+#  65536   65536   16.088s     4571        113.4   2036
+# 131072  131072   24.933s     5257         52.4   2032
+# 131072  131072   37.436s     3941         84.1   2032
+# 131072  131072   24.933s     5257         52.4   2032
+# 131072  131072   37.436s     3941         84.1   2032
+# 131072  131072   24.933s     5257         52.4   2032
+# 131072  131072   37.434s     3941         84.1   2032
+# 196608  196608   42.618s     4613         35.4   2036
+# 196608  196608   64.162s     3454         60.7   2036
+# 196608  196608   42.618s     4613         35.4   2036
+# 196608  196608   64.162s     3454         60.7   2036
+# 196608  196608   42.626s     4612         35.9   2036
+# 196608  196608   64.166s     3453         61.0   2036
+# 262144  262144   63.899s     4102         25.5   2037
+# 262144  262144   96.397s     3068         62.7   2034
+# 262144  262144   64.026s     4094         26.5   2032
+# 262144  262144   96.460s     3064         63.2   2033
+# 262144  262144   64.026s     4094         26.5   2034
+# 262144  262144   96.460s     3064         61.0   2036
+# 325632  325632   87.823s     3708        122.2   2037
+# 325632  325632  139.612s     2705        123.5   2037
+# 325632  325632   87.823s     3708        122.2   2037
+# 325632  325632  139.612s     2705        123.5   2036
+# 325632  325632   87.942s     3703        122.2   2037
+# 325632  325632  139.672s     2702        123.1   2036
+
+
 
 # On updates, run vllm-self-check and update benchmark numbers above.
 # Results are rather noisy, +-10% is normal even with the default --runs 5.
@@ -51,8 +108,8 @@ let
   peaster = pkgs.fetchFromGitHub {
     owner = "peaster";
     repo = "inkling-2-mini-vllm-2x3090";
-    rev = "5c28b63df79ee5c069838312b72b328ea4189c62";
-    hash = "sha256-nqsb98NlqFqkUMbGSV45vsPnGkv3ONKYAp7AoiEjqFc=";
+    rev = "fd4fed5108531b1a4dbbde722c4f929455506153";
+    hash = "sha256-isPCAYAH0clg9/H8m+aMPRvfoSGtmhTYVH7nzjz60gY=";
   };
 
   # general-arch kernels: the per-commit wheel of the base image's vLLM
@@ -76,6 +133,9 @@ let
       cp ${peaster}/apply_sm86_patch.py $out/patches/
       cp ${peaster}/patches/sm86-tune.diff \
          ${peaster}/patches/draft_vocab_rank.json $out/patches/
+      mkdir -p $out/csrc
+      cp ${peaster}/csrc/build.sh $out/csrc/
+      cp ${peaster}/csrc/inkling_sm80_cuda.cu $out/csrc/
       install -m 0644 ${./effort-budget.diff} $out/patches/effort-budget.diff
       ${pkgs.python3}/bin/python3 - ${wheel} $out/libs <<'EOF'
       import sys, zipfile
@@ -88,6 +148,11 @@ let
       EOF
     '';
   };
+
+  # key for invalidating container nvcc builds: _inkling_sm80_cuda, tp2_nvlink
+  extKey = builtins.substring 0 16
+    (builtins.hashString "sha256" "${image} ${sm86}");
+  extDir = "/var/cache/vllm-exts/${extKey}";
 
   model = pkgs.inkling2-mini;
   flatten = name: src: pkgs.runCommand "${name}-flat" { } ''
@@ -182,6 +247,7 @@ in
         "/var/lib/vllm/humming:/root/.humming"
         "/var/lib/vllm/flashinfer:/root/.cache/flashinfer"
         "/var/lib/vllm/vllm:/root/.cache/vllm"
+        "/var/lib/vllm/exts:/var/cache/vllm-exts" # pin-keyed _inkling_sm80_cuda
       ];
       entrypoint = "/bin/bash";
       cmd = [ "/usr/local/bin/vllm-launch" ];
@@ -198,12 +264,14 @@ in
         # Everything but convtail: the tail-only conv-state manager has
         # no resumable state once a conversation is demoted, so the CPU
         # kv tier stops serving it; stock sliding-window layout instead.
-        INKLING_SM86_TUNE = "gemv,fold,seg3,ctrl,humming,humming_big,"
-          + "align,far,router,tiles,adaptive,dvocab";
+        INKLING_SM86_TUNE = "adaptive,dvocab,humming,router,tiles,nvlgather";
         # no expandable_segments:
         #  custom all-reduce shares buffers over CUDA IPC,
         #  which that allocator cannot export
         PYTORCH_CUDA_ALLOC_CONF = "max_split_size_mb:512";
+        # keyed build tree for the two in-container nvcc steps:
+        SM86_EXT_DIR = extDir;  # _inkling_sm80_cuda
+        TORCH_EXTENSIONS_DIR = "${extDir}/torch_extensions";  # tp2_nvlink.
       };
       extraOptions = [
         "--device=nvidia.com/gpu=all"  # CDI, see cdi-generator below
@@ -250,6 +318,7 @@ in
         install -d -o vllm -g vllm -m 755 /var/lib/vllm/humming
         install -d -o vllm -g vllm -m 755 /var/lib/vllm/flashinfer
         install -d -o vllm -g vllm -m 755 /var/lib/vllm/vllm
+        install -d -o vllm -g vllm -m 755 /var/lib/vllm/exts
       '';
       script = ''
         if ! podman image exists "${imageName}"; then
