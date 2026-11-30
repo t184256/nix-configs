@@ -1,4 +1,38 @@
-{ ... }:
+{ lib, ... }:
+
+let
+  suffix = "@unboiled.info";
+  aliases = {
+    "monk" = [
+      "abuse"
+      "admin"
+      "info"
+      "root"
+      "hostmaster"
+      "postmaster"
+      "webmaster"
+      "alexander.sosedkin"
+      "sosedkin.alexander"
+      "aleksander.sosedkin"
+      "sosedkin.aleksander"
+      "alexandr.sosedkin"
+      "sosedkin.alexandr"
+      "aleksandr.sosedkin"
+      "sosedkin.aleksandr"
+      "monk+nv"
+      "monk+spotify-cz"
+      "monk+paypal-cz"
+      "monk+steampartner"
+      "monk.cz"
+      "nix-on-droid"
+    ];
+    "shared" = [ "blackhole" ];
+  };
+  accounts' = lib.mapAttrs' (name: aliases': lib.nameValuePair "${name}${suffix}" {
+    hashedPasswordFile = "/mnt/secrets/mail/${name}";
+    aliases = map (a: "${a}${suffix}") aliases';
+  }) aliases;
+in
 
 # TODO: consider integrated monitoring
 {
@@ -11,40 +45,7 @@
     x509.useACMEHost = "unboiled.info";
     enableManageSieve = true;
     localDnsResolver = false;  # I have a DNS server on the same host
-    accounts = {
-        "monk@unboiled.info" = {
-            hashedPasswordFile = "/mnt/secrets/mail/monk";
-            aliases = [
-                "abuse@unboiled.info"
-                "admin@unboiled.info"
-                "info@unboiled.info"
-                "root@unboiled.info"
-                "hostmaster@unboiled.info"
-                "postmaster@unboiled.info"
-                "webmaster@unboiled.info"
-                "alexander.sosedkin@unboiled.info"
-                "sosedkin.alexander@unboiled.info"
-                "aleksander.sosedkin@unboiled.info"
-                "sosedkin.aleksander@unboiled.info"
-                "alexandr.sosedkin@unboiled.info"
-                "sosedkin.alexandr@unboiled.info"
-                "aleksandr.sosedkin@unboiled.info"
-                "sosedkin.aleksandr@unboiled.info"
-                "monk+nv@unboiled.info"
-                "monk+spotify-cz@unboiled.info"
-                "monk+paypal-cz@unboiled.info"
-                "monk+steampartner@unboiled.info"
-                "monk.cz@unboiled.info"
-                "nix-on-droid@unboiled.info"
-            ];
-        };
-        "shared@unboiled.info" = {
-            hashedPasswordFile = "/mnt/secrets/mail/shared";
-            aliases = [
-                "blackhole@unboiled.info"
-            ];
-        };
-    };
+    accounts = accounts';
   };
 
   # extra non-standard SMTP ports
