@@ -198,7 +198,7 @@ in
     networking.firewall.allowedTCPPorts = [ 11111 ];
 
     # the image is huge and should persist,
-    # so should the triton/humming/flashinfer JIT caches
+    # so should the triton/humming/flashinfer/vllm JIT caches
     environment.persistence."/mnt/persist".directories = [
       { directory = "/var/lib/vllm"; user = "vllm"; group = "vllm"; }
     ];
@@ -236,6 +236,7 @@ in
         "/var/lib/vllm/triton:/root/.triton/cache"
         "/var/lib/vllm/humming:/root/.humming"
         "/var/lib/vllm/flashinfer:/root/.cache/flashinfer"
+        "/var/lib/vllm/vllm:/root/.cache/vllm"
       ];
       entrypoint = "/bin/bash";
       cmd = [ "/usr/local/bin/vllm-launch" ];
@@ -303,6 +304,7 @@ in
         install -d -o vllm -g vllm -m 755 /var/lib/vllm/triton
         install -d -o vllm -g vllm -m 755 /var/lib/vllm/humming
         install -d -o vllm -g vllm -m 755 /var/lib/vllm/flashinfer
+        install -d -o vllm -g vllm -m 755 /var/lib/vllm/vllm
       '';
       script = ''
         if ! podman image exists "${imageName}"; then
