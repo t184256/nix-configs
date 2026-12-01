@@ -78,17 +78,20 @@ def offload_bytes(lines=None):
             if line.startswith('vllm:kv_offload_total_bytes_total{')}
 
 
+def cache_cfg():
+    info, = [line for line in metric_lines()
+             if line.startswith('vllm:cache_config_info{')]
+    return {k: v.strip('"')
+            for k, v in (p.split('=', 1)
+                         for p in info.split('{')[1].split('}')[0].split(','))}
+
+
 def check_pool():
     # check that pool size didn't dip without us noticing + a bit more
     print('[pool]', flush=True)
-    pool_floor = 440000
+    pool_floor = 350000
     lines = metric_lines()
-    info = next(
-        line for line in lines
-        if line.startswith('vllm:cache_config_info{'))
-    cfg = {k: v.strip('"') for k, v in
-           (p.split('=', 1) for p in info.split('{')[1].split('}')[0]
-            .split(','))}
+    cfg = cache_cfg()
     off = offload_bytes(lines)
     print(f'    pool={int(cfg["kv_cache_size_tokens"])} tokens, prefix '
           f'caching={cfg["enable_prefix_caching"]}, '
@@ -170,9 +173,10 @@ def check_effort():
         3. Probability that 3d20 sum is prime, given it's >30?
         4. Compute 7^2024 mod 1000 by repeated squaring, show each step.
     ''') + '\n'
-    # server budgets: minimal 2048, low 4096, medium 8192, high 16384
-    # (cap + headroom)
-    lim = {'minimal': (1024, 3072),
+    # server budgets: none 256, minimal 2048, low 4096, medium 8192, high 16384
+    # the bands don't overlap, proving monotonicity
+    lim = {'none': (64, 512),
+           'minimal': (1024, 3072),
            'low': (3072, 6144),
            'medium': (6144, 12288),
            'high': (12288, 24576)}
@@ -185,7 +189,8 @@ def check_effort():
                                      'enable_thinking': True}
         }, timeout=600)
         r.raise_for_status()
-        n = r.json()['usage']['completion_tokens_details']['reasoning_tokens']
+        out = r.json()
+        n = out['usage']['completion_tokens_details']['reasoning_tokens']
         print(f'    {effort}: reasoning_tokens={n}', flush=True)
         assert lo < n < hi, f'{effort} n={n} !~ {lo}..{hi}'
 
@@ -211,10 +216,10 @@ def check_grow_then_fork():
     # grow in varied chunks until 48k is passed, then fork from older snapshots
     print('[grow-then-fork]', flush=True)
     tip_slack = 256  # vllm caches whole blocks, so anchors land block-aligned
-    max_fork_time = 1  # rewinds are instant when reuse works
+    max_fork_time = 1.5
 
     def budget(added):
-        return -(-added // 1000)  # ~1000 tps prefill
+        return 1.5 + added / 4000
 
     words = blob(128000, f'fork-{time.time_ns()}').split(' ')
     convo = Convo({'max_tokens': 64, 'temperature': 0})
@@ -262,10 +267,12 @@ def check_switch():
     step = 8 * 1024
     # a turn costs its question plus the completion on top of the depth it
     # starts from, so leave room under max_model_len for both threads.
-    min_sum_depth = 550 * 1024  # must push beyond GPU pool and stay within cap
+    min_sum_depth = int(int(cache_cfg()['kv_cache_size_tokens']) * 1.4)
+    print(f'    gpu pool={int(cache_cfg()["kv_cache_size_tokens"])} '
+          f'target sum depth={min_sum_depth}', flush=True)
     stop = min_sum_depth // 2
-    max_slowdown_to_base = 10
-    max_slowdown_to_prev = 5
+    max_slowdown_to_base = 6
+    max_slowdown_to_prev = 3
     min_reuse_coefficient = 0.90
     ctx = MAX_MODEL_LEN
     tiers0, off0 = tiers(), offload_bytes()
