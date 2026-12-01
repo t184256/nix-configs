@@ -31,6 +31,14 @@
 # 262144  262144   44.386s     5906        142.9   2038
 # 325632  325632   60.861s     5350        107.6   2039
 
+# bench-vllm-drafter --reps 10 x /tmp/x:
+# workload tok/s   (min-max) tok/stp ms/stp  accept by position
+# code     235.7 219.2-287.3    2.76  11.51  0.70 0.46 0.29 0.17 0.08 0.04 0.02
+# prose    176.4 170.5-190.4    1.94  10.90  0.52 0.25 0.09 0.04 0.02 0.01 0.00
+# json     307.5 285.6-359.7    3.87  12.09  0.82 0.71 0.48 0.34 0.25 0.20 0.10
+# chat     213.7 205.3-232.7    2.44  11.21  0.68 0.41 0.23 0.09 0.02 0.01 0.00
+# code t=1 220.5 205.6-247.6    2.52  11.35  0.66 0.41 0.25 0.12 0.05 0.02 0.00
+
 # bench-vllm --think --concurrency 2:
 # target      pp      ttft   avg pp   decode tps    gen
 #    256     256    0.150s     1701        172.5   2033
@@ -373,6 +381,10 @@ in
                ${toString (maxModelLen - 2048)} \
           --tg 2048 --runs 5 --no-cache \
           "$@"
+      '')
+      (pkgs.writeShellScriptBin "bench-vllm-drafter" ''
+        exec ${pkgs.python3}/bin/python3 "${peaster}/tools/tune/bench_step.py" \
+             --url http://192.168.99.53:11111 "$@"
       '')
       (pkgs.writers.writePython3Bin "vllm-self-check" {
         libraries = [ pkgs.python3Packages.requests ];
