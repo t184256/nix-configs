@@ -5,60 +5,44 @@
 # Qwen3.8-Flash-Next (UD-Q4_K_XL + shared-Q8 MTP), gfx1151-only:
 # compared to gufo, it gains q8 KV, impressive parallelism and ROCm-FAST
 
-# 86576M GTT / ~98G of actual usage ???
+# 83898M GTT / ~98G of actual usage
 
 # bench-gufo --think:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     257    0.319s      805         52.3    606
-#   8192    8193    5.250s     1561         49.5    762
-#  16384   16385   10.017s     1636         54.8    526
-#  32768   32769   20.581s     1592         54.0    501
-#  65536   65537   41.999s     1560         50.3    561
-# 131072  131073   86.455s     1516         53.1    504
-# 196608  196609  132.842s     1480         55.7    476
-# 260096  260097  179.823s     1446         52.2    375
+#    256     257    0.321s      800         35.1    883
+#   8192    8193    4.985s     1643         34.5    440
+#  16384   16386    9.415s     1740         34.4    515
+#  32768   32769   18.681s     1754         34.2    569
+#  65536   65537   37.387s     1753         34.0    679
+# 131072  131073   76.810s     1706         33.4    635
+# 196608  196610  122.668s     1603         32.6    219
+# 260096  260098  165.971s     1567         32.4    379
 
 # bench-gufo --nothink:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     259    0.338s      765         50.4    426
-#   8192    8195    5.250s     1561         47.3    870
-#  16384   16387    9.834s     1666         45.5   1024
-#  32768   32771   20.216s     1621         46.1    813
-#  65536   65539   42.132s     1556         47.4    538
-# 131072  131075   86.491s     1515         44.2    977
-# 196608  196611  132.714s     1481         47.0   1023
-# 260096  260099  179.760s     1447         44.1    892
+#    256     257    0.319s      806         35.3    459
+#   8192    8193    4.561s     1796         34.5    636
+#  16384   16385    9.192s     1783         34.5    533
+#  32768   32769   18.288s     1792         34.4    488
+#  65536   65537   37.822s     1733         33.8    502
+# 131072  131073   78.991s     1659         31.9    672
 
 # bench-gufo --think --concurrency 2 (last row per size only):
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     257    0.516s      528         35.5    556
-#   8192    8193   11.228s      735         33.3    666
-#  16384   16385   21.062s      784         32.4    500
-#  32768   32769   43.397s      756         33.3    540
-#  65536   65537   87.087s      753         35.0    540
-# 131072  131073  178.811s      733         33.8    560
-# 196608  196609  276.062s      712         31.3    393
-# 260096  260097  373.892s      696         28.1    419
 
 let
-  gufo = inputs.mbufo.packages.x86_64-linux.default.overrideAttrs (_: prev: {
+  mbufoPkg = inputs.mbufo.packages.x86_64-linux.default.overrideAttrs (_: prev: {
     # make unset ("auto") effort neutral, so I can leave it on auto
     postPatch = ''
       ${prev.postPatch or ""}
       substituteInPlace src/models/qwen/chat_template.cpp \
         --replace-fail 'reasoning.effort.value_or(ReasoningEffort::kXHigh)' \
                        'reasoning.effort.value_or(ReasoningEffort::kMedium)'
-
-      # v0.27 gufo_core_gemm includes <hipblas/hipblas.h> through hip_utils.hpp
-      # but links only hip::host and roc::hipblaslt. fix for splti ROCM outputs:
-      substituteInPlace CMakeLists.txt \
-        --replace-fail 'hip::host roc::hipblaslt)' \
-                       'hip::host roc::hipblas roc::hipblaslt)'
     '';
   });
-  gufoServe = inputs.mbufo.lib.mkGufoServe {
+  mbufoServe = inputs.mbufo.lib.mkMBufoServe {
     system = "x86_64-linux";
-    inherit gufo;
+    mbufo = mbufoPkg;
     modality = "llm";
     host = "192.168.99.52";
     port = 11111;
@@ -106,12 +90,12 @@ in
       RestartSec = "30s";
       MemorySwapMax = 0;  # let's just not
       Environment = [
-        "GUFO_KV_WMMA=1"  # close-to-gufo prefill speed
-        # GUFO_KV_I8=2 is the default
+        "MBUFO_KV_WMMA=1"  # close-to-gufo prefill speed
+        # MBUFO_KV_I8=2 is the default
         # TODO: test reverts below
-        "GUFO_MIXED_MTP=0" "GUFO_VERIFY_BATCH_ROWS=8"
+        "MBUFO_MIXED_MTP=0" "MBUFO_VERIFY_BATCH_ROWS=8"
       ];
-      ExecStart = [ gufoServe ];
+      ExecStart = [ mbufoServe ];
     };
   };
 

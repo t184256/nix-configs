@@ -472,15 +472,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795133633,
-        "narHash": "sha256-a82KPhYwFIawaFJJZVftSLB4PhIvHKI7N4B3EYU06/o=",
-        "owner": "dardeaw",
+        "lastModified": 1796140384,
+        "narHash": "sha256-QR1kZKWARS0QmkI8RP/Zt0eCcMTGKP3Cf8aRU9bpe0o=",
+        "owner": "t184256",
         "repo": "MBufo",
-        "rev": "baf3a86fff3857b06613eefac07e26d6c004afde",
+        "rev": "02d3898f0484c035681067bd09d014753afc3119",
         "type": "github"
       },
       "original": {
-        "owner": "dardeaw",
+        "owner": "t184256",
+        "ref": "fix-nix-build",
         "repo": "MBufo",
         "type": "github"
       }

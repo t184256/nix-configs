@@ -101,7 +101,7 @@
       };
     };
 
-    mbufo.url = "github:dardeaw/MBufo";
+    mbufo.url = "github:t184256/MBufo/fix-nix-build";
     mbufo.inputs.nixpkgs.follows = "nixpkgs";
 
     paseo.url = "github:getpaseo/paseo/v0.15.4";
