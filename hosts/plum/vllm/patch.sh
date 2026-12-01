@@ -14,6 +14,8 @@
 #   * prebuild the nvlink all-gather extension (tp2_nvlink.prebuild),
 #     ninja-cached by load_inline under TORCH_EXTENSIONS_DIR
 #   * py_compile of every file the patches report touching as a quick check
+#   * Jrod's 4 DFlash2 fixes (eagle3_utils, dflash/utils, qwen3_dflash,
+#     qwen3_dflash2; patches/apply_dflash2_patches.py)
 #
 # Idempotent via a marker file, so a systemd restart of the same container
 # does not re-apply. All inputs are mounted from the store; no network.
@@ -69,6 +71,9 @@ while read -r f; do
     [ -f "$site/$f" ] || { echo "missing $f (reported patched)" >&2; exit 1; }
     python3 -m py_compile "$site/$f"
 done < <(sort -u "$touched")
+
+# Jrod's four DFlash2 fixes.
+python3 "$sm86/patches/apply_dflash2_patches.py" --in-place "$site/vllm"
 
 # _inkling_sm80_cuda: compile once per key, then reuse.
 # SM86_EXT_DIR is the keyed subdir of the persisted /var/cache/vllm-exts mount;

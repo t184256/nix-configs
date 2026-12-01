@@ -127,6 +127,21 @@ rec {
       }
     ];
   };
+  # incoai/Inkling-2-Mini-DFlash2: sliding_window=2048, block_size=8 -> k=7, 1GB
+  inkling2-dflash2 = fetchHFModel {
+    pname = "inkling2-dflash2";
+    repo = "incoai/Inkling-2-Mini-DFlash2";
+    files = [
+      {
+        path = "config.json";
+        hash = "sha256-0JTkNeuTngH8pil/Y3xa8149pLVS+OGrChgc0nihzvo=";
+      }
+      {
+        path = "model.safetensors";
+        hash = "sha256-IXmAqwDRFmk/pZRt97v9lnyvX6wfUpr9VB+9Rw3bVO4=";
+      }
+    ];
+  };
   inkling2-mini-tokenizer = fetchHF {
     repo = "thinkingmachines/Inkling-2-Mini";
     name = "tokenizer.json";
