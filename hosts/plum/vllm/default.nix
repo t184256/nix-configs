@@ -9,92 +9,50 @@
 
 # bench-vllm --think:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     256    0.070s     3641        240.5   2033
-#   8192    8192    0.816s    10042        228.2   2037
-#  16384   16384    1.682s     9742        188.7   2036
-#  32768   32768    3.522s     9304        185.5   2038
-#  65536   65536    7.653s     8564        190.7   2035
-# 131072  131072   17.611s     7443        169.2   2036
-# 196608  196608   29.895s     6577        149.1   2034
-# 262144  262144   44.462s     5896        141.8   2035
-# 325632  325632   60.800s     5356        133.5   2039
+#    256     256    0.073s     3515        194.6   2032
+#   8192    8192    0.821s     9979        187.8   2033
+#  16384   16384    1.695s     9669        192.9   2037
+#  32768   32768    3.548s     9235        180.2   2034
+#  65536   65536    7.679s     8535        159.9   2035
+# 131072  131072   17.670s     7418        151.8   2038
+# 196608  196608   29.913s     6573        147.1   2031
+# 262144  262144   44.480s     5893        145.1   2034
+# 305152  305152   55.280s     5520        138.8   2040
 
 # bench-vllm --nothink:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     256    0.071s     3589        232.4   2030
-#   8192    8192    0.818s    10011        197.2   2038
-#  16384   16384    1.689s     9700        206.7   2038
-#  32768   32768    3.531s     9281        197.7   2037
-#  65536   65536    7.648s     8569        175.6   2040
-# 131072  131072   17.636s     7432        158.1   2039
-# 196608  196608   29.860s     6584        146.7   2032
-# 262144  262144   44.386s     5906        142.9   2038
-# 325632  325632   60.861s     5350        107.6   2039
+#    256     256    0.073s     3501        191.8   2026
+#   8192    8192    0.823s     9953        177.9   2031
+#  16384   16384    1.697s     9656        194.3   2033
+#  32768   32768    3.555s     9217        172.4   2033
+#  65536   65536    7.692s     8521        162.2   2036
+# 131072  131072   17.663s     7421        177.7   2037
+# 196608  196608   29.894s     6577        140.9   2035
+# 262144  262144   44.447s     5898        145.1   2038
+# 305152  305152   55.316s     5516        129.9   2029
 
 # bench-vllm-drafter --reps 10 x /tmp/x:
 # workload tok/s   (min-max) tok/stp ms/stp  accept by position
-# code     235.7 219.2-287.3    2.76  11.51  0.70 0.46 0.29 0.17 0.08 0.04 0.02
-# prose    176.4 170.5-190.4    1.94  10.90  0.52 0.25 0.09 0.04 0.02 0.01 0.00
-# json     307.5 285.6-359.7    3.87  12.09  0.82 0.71 0.48 0.34 0.25 0.20 0.10
-# chat     213.7 205.3-232.7    2.44  11.21  0.68 0.41 0.23 0.09 0.02 0.01 0.00
-# code t=1 220.5 205.6-247.6    2.52  11.35  0.66 0.41 0.25 0.12 0.05 0.02 0.00
+# code     277.3 176.0-314.1    3.45  12.86  0.78 0.58 0.42 0.31 0.25 0.19 0.14
+# prose    200.9 189.1-217.7    2.61  12.94  0.65 0.39 0.22 0.15 0.09 0.07 0.05
+# json     398.9 318.6-410.0    4.97  12.56  0.93 0.85 0.64 0.50 0.43 0.33 0.30
+# chat     242.2 223.7-306.6    3.27  12.92  0.74 0.52 0.36 0.25 0.19 0.13 0.08
+# code t=1 263.4 201.8-330.7    3.45  13.06  0.70 0.53 0.39 0.29 0.23 0.18 0.15
 
-# bench-vllm --think --concurrency 2:
+# bench-vllm --think --concurrency 2: (TBD)
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     256    0.150s     1701        172.5   2033
-#    256     256    0.156s     1646        171.9   2032
-#    256     256    0.154s     1668        172.5   2032
-#    256     256    0.157s     1629        171.9   2031
-#    256     256    0.161s     1591        172.5   2030
-#    256     256    0.157s     1629        171.9   2030
-#   8192    8192    1.765s     4640        115.2   2037
-#   8192    8192    1.557s     5359        114.1   2037
-#   8192    8192    1.765s     4642        115.2   2037
-#   8192    8192    1.556s     5360        114.1   2037
-#   8192    8192    1.348s     6077        112.9   2037
-#   8192    8192    1.556s     5360        112.5   2038
-#  16384   16384    3.521s     4653        105.2   2040
-#  16384   16384    2.897s     5932        109.2   2038
-#  16384   16384    2.272s     7211        113.2   2037
-#  16384   16384    2.838s     6012        124.6   2037
-#  16384   16384    2.272s     7211        136.0   2037
-#  16384   16384    2.835s     6016        145.4   2037
-#  32768   32768    7.073s     4633        151.8   2039
-#  32768   32768    5.495s     6499        145.3   2036
-#  32768   32768    3.918s     8364        138.8   2034
-#  32768   32768    5.493s     6500        145.3   2036
-#  32768   32768    7.068s     4636        151.8   2038
-#  32768   32768    5.493s     6500        145.3   2038
-#  65536   65536    8.020s     8172         97.9   2041
-#  65536   65536   11.650s     6230        119.1   2039
-#  65536   65536    8.026s     8165         97.9   2037
-#  65536   65536   11.653s     6227        119.1   2038
-#  65536   65536   15.280s     4289        140.3   2037
-#  65536   65536   11.658s     6222        119.1   2037
-# 131072  131072   18.014s     7276         59.4   2038
-# 131072  131072   26.642s     5496         86.3   2036
-# 131072  131072   18.014s     7276         62.1   2038
-# 131072  131072   26.642s     5496         85.5   2038
-# 131072  131072   18.014s     7276         62.7   2038
-# 131072  131072   26.642s     5496         85.8   2037
-# 196608  196608   29.867s     6583        153.6   2037
-# 196608  196608   50.704s     4665        149.3   2037
-# 196608  196608   29.871s     6582        145.0   2037
-# 196608  196608   50.707s     4665        144.5   2037
-# 196608  196608   29.871s     6582        144.0   2037
-# 196608  196608   50.707s     4665        144.5   2037
-# 262144  262144   44.444s     5898        128.4   2032
-# 262144  262144   74.417s     4205        132.5   2035
-# 262144  262144   44.491s     5892        132.8   2038
-# 262144  262144   74.221s     4207        134.7   2037
-# 262144  262144   44.491s     5892        136.6   2038
-# 262144  262144   73.956s     4213        136.8   2038
-# 325632  325632   60.922s     5345        122.0   2039
-# 325632  325632   98.107s     3876        123.0   2039
-# 325632  325632   61.056s     5333        124.1   2039
-# 325632  325632   98.175s     3870        123.0   2038
-# 325632  325632   61.056s     5333        124.1   2039
-# 325632  325632   98.175s     3870        123.0   2039
+#    256     256    0.122s     2090        159.9   2032
+#    256     256    0.129s     1986        162.3   2034
+#    256     256    0.136s     1881        164.6   2036
+#    256     256    0.129s     1984        172.7   2034
+#    256     256    0.136s     1881        180.8   2032
+#    256     256    0.129s     1984        180.9   2034
+#   8192    8192    1.236s     6630        157.1   2036
+#   8192    8192    1.466s     5730        153.1   2036
+#   8192    8192    1.696s     4830        157.1   2036
+#   8192    8192    1.466s     5730        156.0   2036
+#   8192    8192    1.238s     6619        157.1   2036
+#   8192    8192    1.467s     5725        156.0   2036
 
 # On updates, run vllm-self-check and update benchmark numbers above.
 # Results are rather noisy, +-10% is normal even with the default --runs 5.
@@ -104,14 +62,13 @@ let
 
   maxNumBatchedTokens = 4096;  # eats into pool. hard.
 
-  # decode graphs stay keyed by request count, [1, 2] == --max-num-seqs;
-  # TODO: try going 2048/4096 at the cost of more pool.
-  cudagraphSizes = [ 1 2 4 8 16 32 64 128 256 512 1024 ];
   compilationConfig = builtins.toJSON {
-    cudagraph_capture_sizes = cudagraphSizes;
-    prefill_cudagraph_capture_token_sizes = cudagraphSizes;
-    max_cudagraph_capture_size = 1024;
+    mode = 0;
+    cudagraph_mode = "FULL_DECODE_ONLY";
   };
+
+  # uniform k=7, no adaptive ladder
+  speculativeConfig = "{\"method\":\"dflash\",\"model\":\"/drafter\",\"num_speculative_tokens\":7}";
   image = pkgs.dockerTools.pullImage {
     imageName = "vllm/vllm-openai";
     imageDigest =
@@ -128,6 +85,15 @@ let
     repo = "inkling-2-mini-vllm-2x3090";
     rev = "fd4fed5108531b1a4dbbde722c4f929455506153";
     hash = "sha256-isPCAYAH0clg9/H8m+aMPRvfoSGtmhTYVH7nzjz60gY=";
+  };
+
+  # Jrod's DFlash2 fixes: 4 anchored edits to vllm's dflash/eagle/qwen3_dflash2
+  # code. Vendored, pinned by rev; same fail-fast discipline as peaster's patch.
+  dflash2 = pkgs.fetchFromGitHub {
+    owner = "TheInfamousJrod";
+    repo = "inkling2-dflash2-vllm";
+    rev = "95aed03f10c3835c56acd5578542746cb25f0f11";
+    hash = "sha256-gM+gVj8uqiolE80St5ulthnMX/Q/W/IuMoFwDlc8TRs=";
   };
 
   # general-arch kernels: the per-commit wheel of the base image's vLLM
@@ -151,6 +117,7 @@ let
       cp ${peaster}/apply_sm86_patch.py $out/patches/
       cp ${peaster}/patches/sm86-tune.diff \
          ${peaster}/patches/draft_vocab_rank.json $out/patches/
+      cp ${dflash2}/apply_dflash2_patches.py $out/patches/
       mkdir -p $out/csrc
       cp ${peaster}/csrc/build.sh $out/csrc/
       cp ${peaster}/csrc/inkling_sm80_cuda.cu $out/csrc/
@@ -180,6 +147,7 @@ let
     done
   '';
   modelFlat = flatten "inkling2-mini-flat" model;
+  drafterFlat = flatten "inkling2-dflash2-flat" pkgs.inkling2-dflash2;
   imageName = "docker.io/vllm/vllm-openai:inkling-2-mini";
 
   launch = pkgs.writeShellScript "vllm-launch" ''
@@ -210,10 +178,7 @@ let
       --enable-auto-tool-choice \
       --tool-call-parser inkling \
       --speculative-config \
-        '{"method":"dspark",
-          "num_speculative_tokens":7,
-          "draft_sample_method":"probabilistic",
-          "num_speculative_tokens_per_batch_size":[[1,1,7],[2,16,3]]}' \
+        '${speculativeConfig}' \
       --enable-prompt-tokens-details \
       --enable-per-request-metrics \
       --per-request-spec-decode-metrics summary \
@@ -259,9 +224,9 @@ in
       ports = [ "192.168.99.53:11111:8000" ];
       volumes = [
         "${modelFlat}:/model:ro"
+        "${drafterFlat}:/drafter:ro"
         "${sm86}:/opt/club3090/vllm-sm86:ro"
         "${launch}:/usr/local/bin/vllm-launch:ro"
-        # boot is ~40 s warm, several minutes cold
         "/var/lib/vllm/triton:/root/.triton/cache"
         "/var/lib/vllm/humming:/root/.humming"
         "/var/lib/vllm/flashinfer:/root/.cache/flashinfer"
@@ -271,6 +236,7 @@ in
       entrypoint = "/bin/bash";
       cmd = [ "/usr/local/bin/vllm-launch" ];
       environment = {
+        VLLM_USE_BREAKABLE_CUDAGRAPH = "0";  # otherwise auto-enabled
         HF_HUB_OFFLINE = "1";  # weights come from the store, never from HF
         TRANSFORMERS_OFFLINE = "1";
         VLLM_NO_USAGE_STATS = "1";
@@ -292,6 +258,7 @@ in
         SM86_EXT_DIR = extDir;  # _inkling_sm80_cuda
         TORCH_EXTENSIONS_DIR = "${extDir}/torch_extensions";  # tp2_nvlink.
       };
+      # boot is ~40 s warm, several minutes cold
       extraOptions = [
         "--device=nvidia.com/gpu=all"  # CDI, see cdi-generator below
         "--shm-size=32g"  # must fit cpu_bytes_to_use + room for NCCL buffers
