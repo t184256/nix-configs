@@ -8,8 +8,8 @@ import requests
 
 URL = 'http://192.168.99.53:11111'
 MODEL = 'inkling-2-mini'
-MAX_TOKENS = 8192   # counts against max_model_len along with the history
-MAX_MODEL_LEN = 307200   # vllm serves no /get_server_info to read this from
+MAX_MODEL_LEN = 300 * 1024  # server's --max-model-len
+MAX_TOKENS = 8192  # counts against MAX_MODEL_LEN along with the history
 
 
 def flat(s):
@@ -267,7 +267,9 @@ def check_switch():
     step = 8 * 1024
     # a turn costs its question plus the completion on top of the depth it
     # starts from, so leave room under max_model_len for both threads.
-    min_sum_depth = int(int(cache_cfg()['kv_cache_size_tokens']) * 1.4)
+    pool = int(cache_cfg()['kv_cache_size_tokens'])
+    reachable = 2 * (MAX_MODEL_LEN - MAX_TOKENS - step)
+    min_sum_depth = min(int(pool * 1.5), int(reachable * 0.9))
     print(f'    gpu pool={int(cache_cfg()["kv_cache_size_tokens"])} '
           f'target sum depth={min_sum_depth}', flush=True)
     stop = min_sum_depth // 2

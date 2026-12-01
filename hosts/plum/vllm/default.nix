@@ -92,6 +92,8 @@
 # Results are rather noisy, +-10% is normal even with the default --runs 5.
 
 let
+  maxModelLen = 300 * 1024;
+
   maxNumBatchedTokens = 4096;  # eats into pool. hard.
 
   # decode graphs stay keyed by request count, [1, 2] == --max-num-seqs;
@@ -185,7 +187,7 @@ let
     exec vllm serve /model \
       --served-model-name inkling-2-mini \
       --tensor-parallel-size 2 \
-      --max-model-len 327680 \
+      --max-model-len ${toString maxModelLen} \
       --max-num-batched-tokens ${toString maxNumBatchedTokens} \
       --compilation-config '${compilationConfig}' \
       --no-async-scheduling \
@@ -367,7 +369,8 @@ in
           --base-url http://192.168.99.53:11111/v1 \
           --model inkling-2-mini \
           --tokenizer inkling-2-mini \
-          --pp 256 8192 16384 32768 65536 131072 196608 262144 325632 \
+          --pp 256 8192 16384 32768 65536 131072 196608 262144 \
+               ${toString (maxModelLen - 2048)} \
           --tg 2048 --runs 5 --no-cache \
           "$@"
       '')
