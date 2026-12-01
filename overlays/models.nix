@@ -136,7 +136,7 @@ rec {
   qwen38-27b-q4kxl = fetchHF {
     repo = "unsloth/Qwen3.8-27B-GGUF";
     name = "Qwen3.8-27B-UD-Q4_K_XL.gguf";
-    hash = "sha256-PyJweQA63SURQ35bHpSBLjYzhSJb9qm0ewBUpyvIsB4=";
+    hash = "sha256-Kl81ZfOc+IUQPaWRGCwSZtpkdFc3tCtFL9PmdTafEhE=";
   };
   qwen35-9b-mtp-ud-q4kxl = fetchHF {  # eGPU (gfx1102)
     repo = "unsloth/Qwen3.5-9B-MTP-GGUF";
@@ -243,24 +243,25 @@ rec {
   qwen38-flash-next-ud-iq4xs = fetchHFSharded rec {
     pname = "qwen38-flash-next-ud-iq4xs";
     repo = "unsloth/Qwen3.8-Flash-Next-GGUF";
-    nameTemplate = "Qwen3.8-Flash-Next-UD-IQ4_XS-000{nn}-of-00003.gguf";
+    nameTemplate = "Qwen3.8-Flash-Next-UD-IQ4_XS-000{nn}-of-00004.gguf";
     pathTemplate = "UD-IQ4_XS/${nameTemplate}";
     shards = [
-      "sha256-XOiTcHIPi/kIkPQ5NhKCEEwaoUgtQBO7mlCSPnWOcaQ="
-      "sha256-V3o4ojkrQMohk86lAuHZL2C4zTcGddMI4OwhiF2dqqc="
-      "sha256-1GNObYTw67CUC+FckNN5C/ZGTj3qOhzdxWfcDoOtiDM="
+      "sha256-k/8joI5c11AfJPoW9bQV1YB9AXXgTt0+1qekG2AaTu8="
+      "sha256-E9Xci5PQOeTPreWpr3A38QyX9+xOU/db0umuNKrlSus="
+      "sha256-9rm1k0kIogQ3Miad10AVXQ+SHQdjodzdNFIkYxFlH4c="
+      "sha256-Xei12/iUCazDlGjeyv1KSpWxPCnYihSwNWEHiXgp7DY="
     ];
   };
   qwen38-flash-next-ud-q4kxl = fetchHFSharded rec {  # for gufo
-    pname = "qwen38-flash-next-ud-iq4xs";
+    pname = "qwen38-flash-next-ud-q4kxl";
     repo = "unsloth/Qwen3.8-Flash-Next-GGUF";
     nameTemplate = "Qwen3.8-Flash-Next-UD-Q4_K_XL-000{nn}-of-00004.gguf";
     pathTemplate = "UD-Q4_K_XL/${nameTemplate}";
     shards = [
-      "sha256-REgYYhazr0zFWLvOLDIT8BYI+Piy5SZ6l2eXHdPsgII="
-      "sha256-PzQvHBWARz8e6U3dWyggbowHpw+ho2b1nR1skikZpsk="
-      "sha256-VnWPQCacrVzZsNPW+64PQPbVvm3knkqzktvoMVfZy9M="
-      "sha256-dTvaSLmLpPFjYTSpCpZ94bLTkIojbAJuRkd3NC5TUQo="
+      "sha256-rMRAQPdNDlX7icOWcFbM5dvaG8xS6QnDum/HK16cCFg="
+      "sha256-RXkq6GkHLYIpOExRx8c92VnhkVBSUrQd1xhS2XRvXOQ="
+      "sha256-jHbnnURLFqZj2cjbVOWF7TsdoT7r0mGcN7DDVdqAPII="
+      "sha256-Xei12/iUCazDlGjeyv1KSpWxPCnYihSwNWEHiXgp7DY="
     ];
   };
   qwen38-flash-next-mtp-q80 = fetchHF {  # for gufo, MTP sidecar
