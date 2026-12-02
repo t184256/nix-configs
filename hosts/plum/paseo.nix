@@ -9,6 +9,12 @@ in
   imports = [ inputs.paseo.nixosModules.paseo ];
 
   services.paseo = {
+    # Upstream npm-deps.hash is stale; override.
+    package =
+      inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.paseo.override {
+        npmDepsHash = "sha256-vrmauZ6dprc1M88FePLIvVT6FhgnmS9HjHGzPcCypyk=";
+      };
+
     enable = true;
     user = "monk";
     group = "users";  # monk's actual primary group, avoids group creation
