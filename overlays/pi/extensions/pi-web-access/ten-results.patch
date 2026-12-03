@@ -1,0 +1,145 @@
+diff --git a/exa.ts b/exa.ts
+index 53c34ed..5e72077 100644
+--- a/exa.ts
++++ b/exa.ts
+@@ -136,7 +136,7 @@ function exaSearchArgs(query: string, options: ExaSearchOptions): Record<string,
+ 	return {
+ 		query,
+ 		type: "auto",
+-		numResults: options.numResults ?? 5,
++		numResults: options.numResults ?? 10,
+ 		...mapDomainFilter(options.domainFilter),
+ 		...(options.category ? { category: options.category } : {}),
+ 		...(startDate ? { startPublishedDate: startDate } : {}),
+@@ -466,7 +466,7 @@ async function searchWithFilteredExaMcp(
+ 
+ async function searchWithExaMcp(query: string, options: ExaSearchOptions = {}): Promise<SearchResponse> {
+ 	const activityId = activityMonitor.logStart({ type: "api", query });
+-	const basicArgs = { query: buildMcpQuery(query, options), numResults: options.numResults ?? 5 };
++	const basicArgs = { query: buildMcpQuery(query, options), numResults: options.numResults ?? 10 };
+ 	const filtered = !!options.includeContent || !!options.recencyFilter || !!options.domainFilter?.length || !!options.category;
+ 
+ 	try {
+diff --git a/index.ts b/index.ts
+index 9980027..67b676e 100644
+--- a/index.ts
++++ b/index.ts
+@@ -1441,7 +1441,7 @@ export default function (pi: ExtensionAPI) {
+ 		parameters: Type.Object({
+ 			query: Type.Optional(Type.String()),
+ 			queries: Type.Optional(Type.Array(Type.String(), { description: "Run concurrently (up to seven at a time); vary the angle" })),
+-			numResults: Type.Optional(Type.Integer({ minimum: 1, maximum: 20, description: "Default 5" })),
++			numResults: Type.Optional(Type.Integer({ minimum: 1, maximum: 20, description: "Default 10" })),
+ 			includeContent: Type.Optional(Type.Boolean({ description: "Also fetch full page content" })),
+ 			recencyFilter: Type.Optional(StringEnum(["day", "week", "month", "year"])),
+ 			domainFilter: Type.Optional(Type.Array(Type.String(), { description: "Prefix - to exclude" })),
+@@ -1993,7 +1993,7 @@ export default function (pi: ExtensionAPI) {
+ 		parameters: Type.Object({
+ 			claim: Type.String({ description: "Assertion to check" }),
+ 			queries: Type.Optional(Type.Array(Type.String(), { description: "Default: the claim" })),
+-			numResults: Type.Optional(Type.Integer({ minimum: 1, maximum: 20, description: "Default 5" })),
++			numResults: Type.Optional(Type.Integer({ minimum: 1, maximum: 20, description: "Default 10" })),
+ 			fetchContent: Type.Optional(Type.Boolean({ description: "Fetch top 5 pages for exact passages" })),
+ 			recencyFilter: Type.Optional(StringEnum(["day", "week", "month", "year"])),
+ 			domainFilter: Type.Optional(Type.Array(Type.String(), { description: "Prefix - to exclude" })),
+diff --git a/mcp-tool-definitions.ts b/mcp-tool-definitions.ts
+index 583054f..b346633 100644
+--- a/mcp-tool-definitions.ts
++++ b/mcp-tool-definitions.ts
+@@ -33,7 +33,7 @@ function providerProblem(value: unknown): string | undefined {
+ 
+ const recencySchema = stringEnum(["day", "week", "month", "year"]);
+ const domainFilterSchema = Type.Array(Type.String(), { description: "Prefix - to exclude" });
+-const numResultsSchema = Type.Integer({ minimum: 1, maximum: 20, description: "Default 5" });
++const numResultsSchema = Type.Integer({ minimum: 1, maximum: 20, description: "Default 10" });
+ const proxySchema = Type.String({ description: "Proxy URL; omit by default; \"\" forces direct" });
+ // Page fetches write a page cache and clone GitHub URLs into a temp directory,
+ // including the fetches behind includeContent and fetchContent.
+diff --git a/mistral-search.ts b/mistral-search.ts
+index 2b14f45..b9848c0 100644
+--- a/mistral-search.ts
++++ b/mistral-search.ts
+@@ -67,7 +67,7 @@ function resolveSearchTool(value: unknown): MistralSearchTool {
+ }
+ 
+ function normalizeCount(value: number | undefined): number {
+-	if (typeof value !== "number" || !Number.isFinite(value)) return 5;
++	if (typeof value !== "number" || !Number.isFinite(value)) return 10;
+ 	return Math.max(1, Math.min(Math.floor(value), MAX_RESULTS));
+ }
+ 
+diff --git a/ollama.ts b/ollama.ts
+index b8af770..75f3c20 100644
+--- a/ollama.ts
++++ b/ollama.ts
+@@ -88,7 +88,7 @@ async function requireApiKey(signal?: AbortSignal): Promise<string> {
+ }
+ 
+ function normalizeCount(value: number | undefined): number {
+-	if (typeof value !== "number" || !Number.isFinite(value)) return 5;
++	if (typeof value !== "number" || !Number.isFinite(value)) return 10;
+ 	return Math.max(1, Math.min(Math.floor(value), 10));
+ }
+ 
+diff --git a/parallel-mcp.ts b/parallel-mcp.ts
+index c93c014..8ab66ba 100644
+--- a/parallel-mcp.ts
++++ b/parallel-mcp.ts
+@@ -190,7 +190,7 @@ export async function searchWithParallelMcp(query: string, options: ParallelMcpS
+ 	try {
+ 		const searchQuery = buildSearchQuery(query, options);
+ 		const payload = await callParallelMcp("web_search", { objective: query, search_queries: [searchQuery] }, options.signal);
+-		const maxResults = Math.max(1, Math.min(Math.floor(options.numResults ?? 5), 20));
++		const maxResults = Math.max(1, Math.min(Math.floor(options.numResults ?? 10), 20));
+ 		const results = filterResults(getResults(payload), options.domainFilter).slice(0, maxResults);
+ 		activityMonitor.logComplete(activityId, 200);
+ 		const response: SearchResponse = {
+diff --git a/parallel.ts b/parallel.ts
+index a192aac..3d91897 100644
+--- a/parallel.ts
++++ b/parallel.ts
+@@ -191,7 +191,7 @@ function mapDomainFilter(domainFilter: string[] | undefined): { include_domains?
+ }
+ 
+ function buildSearchRequestBody(query: string, options: ParallelSearchOptions = {}): Record<string, unknown> {
+-	const numResults = Math.max(1, Math.min(Math.floor(options.numResults ?? 5), 20));
++	const numResults = Math.max(1, Math.min(Math.floor(options.numResults ?? 10), 20));
+ 	const sourcePolicy = {
+ 		...mapDomainFilter(options.domainFilter),
+ 		...(options.recencyFilter ? { after_date: recencyToAfterDate(options.recencyFilter) } : {}),
+diff --git a/perplexity.ts b/perplexity.ts
+index 31b626e..e08862c 100644
+--- a/perplexity.ts
++++ b/perplexity.ts
+@@ -195,7 +195,7 @@ async function postPerplexity(
+ export async function searchWithPerplexity(query: string, options: SearchOptions = {}): Promise<SearchResponse> {
+ 	const numResults = typeof options.numResults === "number" && Number.isFinite(options.numResults)
+ 		? Math.max(1, Math.min(Math.floor(options.numResults), 20))
+-		: 5;
++		: 10;
+ 
+ 	const requestBody: Record<string, unknown> = {
+ 		query,
+diff --git a/search-result-count-normalization.ts b/search-result-count-normalization.ts
+index 59308ef..830d1ed 100644
+--- a/search-result-count-normalization.ts
++++ b/search-result-count-normalization.ts
+@@ -1,4 +1,4 @@
+ export function normalizeSearchResultCount(value: number | undefined): number {
+-	if (typeof value !== "number" || !Number.isFinite(value)) return 5;
++	if (typeof value !== "number" || !Number.isFinite(value)) return 10;
+ 	return Math.max(1, Math.min(Math.floor(value), 20));
+ }
+diff --git a/web-tool-core.ts b/web-tool-core.ts
+index a4199f1..d494ddf 100644
+--- a/web-tool-core.ts
++++ b/web-tool-core.ts
+@@ -909,7 +909,7 @@ export function createWebToolCore(host: WebToolCoreHost): WebToolCoreInstance {
+ 			const queries = (requestedQueries.length > 0 ? requestedQueries : [claim]).slice(0, 8);
+ 			const numResults = typeof params.numResults === "number" && Number.isFinite(params.numResults)
+ 				? Math.min(20, Math.max(1, Math.floor(params.numResults)))
+-				: 5;
++				: 10;
+ 			const domainFilter = Array.isArray(params.domainFilter)
+ 				? params.domainFilter.filter((domain): domain is string => typeof domain === "string")
+ 				: undefined;

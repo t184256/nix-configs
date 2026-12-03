@@ -13,6 +13,10 @@ final: prev: {
     # fetcher v1 misses the nested @earendil-works entries in the lockfile
     npmDepsFetcherVersion = 2;
     npmDepsHash = "sha256-zceAHKLRFpT+RYcYo199+lf2+0Ly/DXtcB/U/QW7+m0=";
+    patches = [
+      ./seven-queries.patch
+      ./ten-results.patch
+    ];
     dontNpmBuild = true;
   };
 }

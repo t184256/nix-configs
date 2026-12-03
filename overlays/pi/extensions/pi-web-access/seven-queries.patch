@@ -1,0 +1,33 @@
+diff --git a/index.ts b/index.ts
+index 9e35169..b349fac 100644
+--- a/index.ts
++++ b/index.ts
+@@ -1435,12 +1435,12 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Web Search",
+ 		prepareArguments: (args) => parseStringifiedArrays(args, ["queries", "domainFilter"]) as never,
+ 		description:
+-			`Search the web for sources or answers.${getSearchContentEnabled ? ` Full results are stored for retrieval with ${toolNames.getSearchContent} by responseId.` : ""} Prefer 2-4 varied queries.`,
++			`Search the web for sources or answers.${getSearchContentEnabled ? ` Full results are stored for retrieval with ${toolNames.getSearchContent} by responseId.` : ""} Prefer 5-7 varied queries.`,
+ 		promptSnippet:
+-			"Web research. Prefer {queries:[...]} with 2-4 varied angles; omit provider unless overriding the default.",
++			"Web research. Prefer {queries:[...]} with 5-7 varied angles; omit provider unless overriding the default.",
+ 		parameters: Type.Object({
+ 			query: Type.Optional(Type.String()),
+-			queries: Type.Optional(Type.Array(Type.String(), { description: "Run concurrently (up to three at a time); vary the angle" })),
++			queries: Type.Optional(Type.Array(Type.String(), { description: "Run concurrently (up to seven at a time); vary the angle" })),
+ 			numResults: Type.Optional(Type.Integer({ minimum: 1, maximum: 20, description: "Default 5" })),
+ 			includeContent: Type.Optional(Type.Boolean({ description: "Also fetch full page content" })),
+ 			recencyFilter: Type.Optional(StringEnum(["day", "week", "month", "year"])),
+diff --git a/web-tool-core.ts b/web-tool-core.ts
+index e821694..a4199f1 100644
+--- a/web-tool-core.ts
++++ b/web-tool-core.ts
+@@ -158,7 +158,7 @@ export const DEFAULT_TOOL_NAMES: ToolNames = {
+ 	fetchContent: "fetch_content",
+ 	getSearchContent: "get_search_content",
+ };
+-const SEARCH_QUERY_CONCURRENCY = 3;
++const SEARCH_QUERY_CONCURRENCY = 7;
+ const FETCH_MODES = ["readable", "raw", "answer", "extract"] as const;
+ export type FetchMode = typeof FETCH_MODES[number];
+ export type FetchModeConfig = { defaultMode: FetchMode; allowedModes: FetchMode[] };
