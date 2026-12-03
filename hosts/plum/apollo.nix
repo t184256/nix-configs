@@ -10,6 +10,7 @@ _:
       streaming = {
         output = "DP-5";
         force-mode = "3840x2160@60.000";
+        scale = "2";
         custom-edid = false;
       };
       display = {

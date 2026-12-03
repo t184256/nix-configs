@@ -23,7 +23,7 @@ let
   gdctl-set-args = monitor:
     "set --logical-monitor --primary --monitor ${monitor.output}${
       if monitor.force-mode == null then "" else " --mode ${monitor.force-mode}"
-    }";
+    }${if monitor.scale == null then "" else " --scale ${monitor.scale}"}";
 
   apollo-do = pkgs.writeScript "apollo-do" (
     ''
@@ -100,6 +100,11 @@ in
               default = null;
               description = "Streaming mode to force (3840x2160@60.000)";
             };
+            scale = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Streaming scale to force (e.g. 2)";
+            };
             custom-edid = lib.mkOption {
               type = lib.types.bool;
               default = false;
@@ -121,6 +126,11 @@ in
               type = lib.types.nullOr lib.types.str;
               default = null;
               description = "Desktop mode to force (3840x2160@120.000)";
+            };
+            scale = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Desktop scale to force (e.g. 2)";
             };
           };
         };
