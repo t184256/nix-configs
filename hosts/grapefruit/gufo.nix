@@ -9,36 +9,36 @@
 
 # bench-gufo --think:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     257    0.319s      805         52.3    606
-#   8192    8193    5.250s     1561         49.5    762
-#  16384   16385   10.017s     1636         54.8    526
-#  32768   32769   20.581s     1592         54.0    501
-#  65536   65537   41.999s     1560         50.3    561
-# 131072  131073   86.455s     1516         53.1    504
-# 196608  196609  132.842s     1480         55.7    476
-# 260096  260097  179.823s     1446         52.2    375
+#    256     257    0.324s      794         51.1    606
+#   8192    8193    4.651s     1762         48.9    577
+#  16384   16385    9.321s     1758         51.6    480
+#  32768   32769   18.640s     1758         50.0    612
+#  65536   65537   37.811s     1733         48.4    593
+# 131072  131073   80.848s     1621         48.1    637
+# 196608  196609  124.724s     1576         49.4    477
+# 260096  260097  168.809s     1541         48.6    381
 
 # bench-gufo --nothink:
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     259    0.338s      765         50.4    426
-#   8192    8195    5.250s     1561         47.3    870
-#  16384   16387    9.834s     1666         45.5   1024
-#  32768   32771   20.216s     1621         46.1    813
-#  65536   65539   42.132s     1556         47.4    538
-# 131072  131075   86.491s     1515         44.2    977
-# 196608  196611  132.714s     1481         47.0   1023
-# 260096  260099  179.760s     1447         44.1    892
+#    256     259    0.326s      794         46.6    328
+#   8192    8195    4.632s     1769         45.8    756
+#  16384   16387    9.265s     1769         45.7    769
+#  32768   32771   18.924s     1732         45.9    530
+#  65536   65539   38.682s     1694         45.1   1024
+# 131072  131075   80.783s     1623         44.5    926
+# 196608  196611  124.518s     1579         43.8   1024
+# 260096  260099  168.810s     1541         42.1    919
 
 # bench-gufo --think --concurrency 2 (last row per size only):
 # target      pp      ttft   avg pp   decode tps    gen
-#    256     257    0.516s      528         35.5    556
-#   8192    8193   11.228s      735         33.3    666
-#  16384   16385   21.062s      784         32.4    500
-#  32768   32769   43.397s      756         33.3    540
-#  65536   65537   87.087s      753         35.0    540
-# 131072  131073  178.811s      733         33.8    560
-# 196608  196609  276.062s      712         31.3    393
-# 260096  260097  373.892s      696         28.1    419
+#    256     257    0.633s      406         35.5    562
+#   8192    8193   10.080s      820         32.3    655
+#  16384   16385   20.187s      812         32.5    526
+#  32768   32769   41.765s      785         31.9    520
+#  65536   65537   82.586s      794         30.9    568
+# 131072  131073  167.449s      783         29.9    504
+# 196608  196609  267.676s      735         28.4    620
+# 260096  260097  359.990s      723         28.8    568
 
 let
   gufo = inputs.mbufo.packages.x86_64-linux.default.overrideAttrs (_: prev: {
@@ -48,17 +48,11 @@ let
       substituteInPlace src/models/qwen/chat_template.cpp \
         --replace-fail 'reasoning.effort.value_or(ReasoningEffort::kXHigh)' \
                        'reasoning.effort.value_or(ReasoningEffort::kMedium)'
-
-      # v0.27 gufo_core_gemm includes <hipblas/hipblas.h> through hip_utils.hpp
-      # but links only hip::host and roc::hipblaslt. fix for splti ROCM outputs:
-      substituteInPlace CMakeLists.txt \
-        --replace-fail 'hip::host roc::hipblaslt)' \
-                       'hip::host roc::hipblas roc::hipblaslt)'
     '';
   });
-  gufoServe = inputs.mbufo.lib.mkGufoServe {
+  gufoServe = inputs.mbufo.lib.mkMBufoServe {
     system = "x86_64-linux";
-    inherit gufo;
+    mbufo = gufo;
     modality = "llm";
     host = "192.168.99.52";
     port = 11111;

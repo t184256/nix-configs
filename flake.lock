@@ -472,11 +472,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795133633,
-        "narHash": "sha256-a82KPhYwFIawaFJJZVftSLB4PhIvHKI7N4B3EYU06/o=",
+        "lastModified": 1796645325,
+        "narHash": "sha256-UiDkYc0payyjH+ybYsv+oKxIZBqpGs20yBNWM55Vf0k=",
         "owner": "dardeaw",
         "repo": "MBufo",
-        "rev": "baf3a86fff3857b06613eefac07e26d6c004afde",
+        "rev": "2c0afb7a601ab0dfcb8d7d7a76b32f16b2b2811b",
         "type": "github"
       },
       "original": {
