@@ -21,10 +21,19 @@ index 53c34ed..5e72077 100644
  
  	try {
 diff --git a/index.ts b/index.ts
-index 9980027..67b676e 100644
+index 5ff2297..e3c91ee 100644
 --- a/index.ts
 +++ b/index.ts
-@@ -1441,7 +1441,7 @@ export default function (pi: ExtensionAPI) {
+@@ -406,7 +406,7 @@ async function getOptionalGeminiWebAvailability() {
+ 
+ function shouldPreferOpenAI(options: Pick<PendingCurate, "numResults" | "recencyFilter"> | undefined, preferOpenAICodexDefault: boolean): boolean {
+ 	if (options?.recencyFilter) return false;
+-	if (typeof options?.numResults === "number" && Number.isFinite(options.numResults) && Math.floor(options.numResults) !== 5) {
++	if (typeof options?.numResults === "number" && Number.isFinite(options.numResults) && Math.floor(options.numResults) !== 10) {
+ 		return false;
+ 	}
+ 	return preferOpenAICodexDefault;
+@@ -1448,7 +1448,7 @@ export default function (pi: ExtensionAPI) {
  		parameters: Type.Object({
  			query: Type.Optional(Type.String()),
  			queries: Type.Optional(Type.Array(Type.String(), { description: "Run concurrently (up to seven at a time); vary the angle" })),
@@ -33,7 +42,7 @@ index 9980027..67b676e 100644
  			includeContent: Type.Optional(Type.Boolean({ description: "Also fetch full page content" })),
  			recencyFilter: Type.Optional(StringEnum(["day", "week", "month", "year"])),
  			domainFilter: Type.Optional(Type.Array(Type.String(), { description: "Prefix - to exclude" })),
-@@ -1993,7 +1993,7 @@ export default function (pi: ExtensionAPI) {
+@@ -2000,7 +2000,7 @@ export default function (pi: ExtensionAPI) {
  		parameters: Type.Object({
  			claim: Type.String({ description: "Assertion to check" }),
  			queries: Type.Optional(Type.Array(Type.String(), { description: "Default: the claim" })),
@@ -131,10 +140,10 @@ index 59308ef..830d1ed 100644
  	return Math.max(1, Math.min(Math.floor(value), 20));
  }
 diff --git a/web-tool-core.ts b/web-tool-core.ts
-index a4199f1..d494ddf 100644
+index 5e7d33b..726ba17 100644
 --- a/web-tool-core.ts
 +++ b/web-tool-core.ts
-@@ -909,7 +909,7 @@ export function createWebToolCore(host: WebToolCoreHost): WebToolCoreInstance {
+@@ -918,7 +918,7 @@ export function createWebToolCore(host: WebToolCoreHost): WebToolCoreInstance {
  			const queries = (requestedQueries.length > 0 ? requestedQueries : [claim]).slice(0, 8);
  			const numResults = typeof params.numResults === "number" && Number.isFinite(params.numResults)
  				? Math.min(20, Math.max(1, Math.floor(params.numResults)))

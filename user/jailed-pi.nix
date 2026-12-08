@@ -177,8 +177,8 @@ let
       "extensions/skills-as-system-messages.ts"
     ];
     packages = [
-      "npm:pi-web-access@0.47.0"
       "npm:pi-advisor-flow@0.14.4"
+      "npm:pi-web-access@0.48.0"
       "npm:pi-hot-compact@0.3.0"
       "npm:pi-system-reminders@0.1.3"
     ];

@@ -1,21 +1,21 @@
 final: prev: {
   pi-web-access = prev.buildNpmPackage {
     pname = "pi-web-access";
-    version = "0.47.0";
+    version = "0.48.0";
 
     src = prev.fetchFromGitHub {
       owner = "nicobailon";
       repo = "pi-web-access";
-      rev = "v0.47.0";
-      hash = "sha256-QfwEKSqOTc/VhPonFySNsgDAOkx9ROf+PnEF9v/iCow=";
+      rev = "v0.48.0";
+      hash = "sha256-kvxwqQzvUEvBU8URxTCe4hGbWiUa41TbsdtdiM6+GqE=";
     };
 
     # fetcher v1 misses the nested @earendil-works entries in the lockfile
     npmDepsFetcherVersion = 2;
-    npmDepsHash = "sha256-zceAHKLRFpT+RYcYo199+lf2+0Ly/DXtcB/U/QW7+m0=";
+    npmDepsHash = "sha256-6H9htKfObygFn6ZUOz6NwzsSXdSSYCXlkZYSc1Mq4oM=";
     patches = [
       ./seven-queries.patch
-      ./ten-results.patch
+      ./ten-results.patch  # depends on seven-queries.patch
     ];
     dontNpmBuild = true;
   };
