@@ -1,7 +1,7 @@
 From f4215ab6cde32c77ade07ab7b919ca32725fa671 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 22:55:50 +0000
-Subject: [PATCH 09/24] tools: remove leading newlines
+Subject: [PATCH 09/25] tools: remove leading newlines
 
 ---
  packages/coding-agent/src/core/tools/bash.ts           | 2 +-

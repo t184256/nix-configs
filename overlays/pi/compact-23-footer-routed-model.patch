@@ -1,7 +1,7 @@
 From b6f2f0d4ec274dbad58116af729f26eb423f8bdc Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Thu, 8 Oct 2026 12:27:52 +0200
-Subject: [PATCH 23/24] modes/interactive/components/footer: abbreviate routed
+Subject: [PATCH 23/25] modes/interactive/components/footer: abbreviate routed
  model thinking level
 
 ---

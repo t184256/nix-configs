@@ -1,7 +1,7 @@
 From 714748d11474a148344e0f934b12dfda10873ea7 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Thu, 8 Oct 2026 12:27:52 +0200
-Subject: [PATCH 24/24] core/tools/renderers/bash: remove all spacers
+Subject: [PATCH 24/25] core/tools/renderers/bash: remove all spacers
 
 ---
  packages/coding-agent/src/core/tools/renderers/bash.ts | 4 ++--

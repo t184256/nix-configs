@@ -1,7 +1,7 @@
 From e646fbb3082568ccf0c7c7a13fb574219d605436 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Tue, 18 Aug 2026 08:39:21 +0000
-Subject: [PATCH 20/24] modes/interactive: fullscreen editor slot: minimum one
+Subject: [PATCH 20/25] modes/interactive: fullscreen editor slot: minimum one
  line
 
 ---

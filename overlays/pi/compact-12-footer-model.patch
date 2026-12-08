@@ -1,7 +1,7 @@
 From c0c456d28258cfca4a458e096e4a98bfb8adee0d Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 23:48:43 +0000
-Subject: [PATCH 12/24] modes/interactive/components/footer: compact model
+Subject: [PATCH 12/25] modes/interactive/components/footer: compact model
  display
 
 ---

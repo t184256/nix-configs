@@ -1,7 +1,7 @@
 From 07611582fab0d56198b3cae0866a158bae85ba4a Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Sat, 20 Jun 2026 01:06:22 +0000
-Subject: [PATCH 14/24] tui: remove editor borders
+Subject: [PATCH 14/25] tui: remove editor borders
 
 ---
  packages/tui/src/components/editor.ts | 16 ++++++++++------

@@ -1,7 +1,7 @@
 From 969e301008c371b5a8046ff3e6f168e5d823aae0 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 23:46:53 +0000
-Subject: [PATCH 11/24] modes/interactive/components/footer: drop (auto)
+Subject: [PATCH 11/25] modes/interactive/components/footer: drop (auto)
  indicator
 
 ---

@@ -1,7 +1,7 @@
 From 0634386f70b2b6d6f1f136f08c9a6b62dabf879a Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Thu, 24 Sep 2026 16:20:10 +0200
-Subject: [PATCH 13/24] tui: depad loader spinner and border status
+Subject: [PATCH 13/25] tui: depad loader spinner and border status
 
 ---
  .../src/modes/interactive/components/status-indicator.ts    | 4 ++--

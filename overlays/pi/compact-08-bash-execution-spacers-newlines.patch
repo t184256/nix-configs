@@ -1,7 +1,7 @@
 From 2d915e6e31de63d276edab3f8e8a278b07ba7ec7 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 22:09:44 +0000
-Subject: [PATCH 08/24] modes/interactive/components/bash-execution: remove spacers and leading newlines
+Subject: [PATCH 08/25] modes/interactive/components/bash-execution: remove spacers and leading newlines
 
 ---
  .../modes/interactive/components/bash-execution.ts   | 12 ++++--------

@@ -1,7 +1,7 @@
 From 616d2fd60678c18a43a0fc3933d13b83467a78e3 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Mon, 27 Jul 2026 18:48:40 +0000
-Subject: [PATCH 03/24] modes/interactive/interactive-mode: depad
+Subject: [PATCH 03/25] modes/interactive/interactive-mode: depad
 
 ---
  .../src/modes/interactive/interactive-mode.ts | 60 +++++++++----------

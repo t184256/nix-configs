@@ -1,7 +1,7 @@
 From 099c5a35f46d843009f8c4a2d2ea800ca28d0d57 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Mon, 27 Jul 2026 18:58:35 +0000
-Subject: [PATCH 18/24] modes/interactive/components/footer: single line
+Subject: [PATCH 18/25] modes/interactive/components/footer: single line
 
 ---
  .../modes/interactive/components/footer.ts    | 29 ++++---------------
