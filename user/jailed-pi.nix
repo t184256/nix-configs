@@ -494,6 +494,12 @@ let
     (try-ro-bind "/etc/pki" "/etc/pki")  # Fedora hack
     # Runs on the host before the jail starts.
     (add-runtime ''
+      _wdrealpath="$(realpath "$PWD" 2>/dev/null || true)"
+      if [ -n "$_wdrealpath" ] && [ "$_wdrealpath" != "$PWD" ]; then
+        RUNTIME_ARGS+=(--bind "$_wdrealpath" "$_wdrealpath")
+    fi
+    '')
+    (add-runtime ''
       mkdir -p ~/.pi ~/.agents
       if [ ! -d ~/.agents/skills ]; then
         git clone git@git.slop.unboiled.info:monk/skills ~/.agents/skills
