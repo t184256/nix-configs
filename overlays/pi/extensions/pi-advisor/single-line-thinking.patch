@@ -1,0 +1,32 @@
+diff --git a/dist/index.js b/dist/index.js
+index 493b124..c87b797 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -13865,7 +13865,7 @@ class ThinkingMarkdown {
+     const renderWidth = Math.max(1, Math.floor(width));
+     const contentWidth = Math.max(1, renderWidth - THINKING_PREFIX_WIDTH);
+     const lines = this.markdown.render(contentWidth);
+-    return lines.map((line, index) => truncateToWidth(index === 0 ? `${this.prefix}${line}` : line, renderWidth, ""));
++    return [truncateToWidth(`${this.prefix}${lines[0] ?? ""}`, renderWidth, "")];
+   }
+   invalidate() {
+     this.markdown.invalidate();
+diff --git a/src/tools/render-common.ts b/src/tools/render-common.ts
+index e461f6d..54d5601 100644
+--- a/src/tools/render-common.ts
++++ b/src/tools/render-common.ts
+@@ -59,13 +59,7 @@ class ThinkingMarkdown implements Component {
+     const contentWidth = Math.max(1, renderWidth - THINKING_PREFIX_WIDTH);
+     const lines = this.markdown.render(contentWidth);
+ 
+-    return lines.map((line, index) =>
+-      truncateToWidth(
+-        index === 0 ? `${this.prefix}${line}` : line,
+-        renderWidth,
+-        ""
+-      )
+-    );
++    return [truncateToWidth(`${this.prefix}${lines[0] ?? ""}`, renderWidth, "")];
+   }
+ 
+   invalidate(): void {

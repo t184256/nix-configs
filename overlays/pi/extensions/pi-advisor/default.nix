@@ -17,6 +17,7 @@ final: prev: {
       ./do-not-write-config.patch
       ./scout-model.patch
       ./scout-min-chars.patch  # depends on scout-model.patch
+      ./single-line-thinking.patch
     ];
 
     # no runtime deps, no buildNpmPackage, install by copying
