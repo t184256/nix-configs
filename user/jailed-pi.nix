@@ -21,6 +21,7 @@ let
     compat = {
       thinkingFormat = "chat-template";
       thinkingTokenBudgetField = "thinking_budget_tokens";
+      supportsMidConvoSystemMessages = true;
       chatTemplateKwargs = {
         enable_thinking = { "$var" = "thinking.enabled"; };
         preserve_thinking = true;
@@ -43,6 +44,7 @@ let
     };
     compat = {
       thinkingFormat = "chat-template";
+      supportsMidConvoSystemMessages = true;
       chatTemplateKwargs = {
         reasoning_effort = { "$var" = "thinking.effort"; };
       };
@@ -89,8 +91,10 @@ let
             // qwen38Effort)
           # qwen3.5-9b on plum's mini unit: 64k
           # thinking is template-side, so no qwen38Effort here
-          { id = "mini"; input = [ "text" ]; contextWindow = 65536; }
-          { id = "mini-nothink"; input = [ "text" ]; contextWindow = 65536; }
+          { id = "mini"; input = [ "text" ]; contextWindow = 65536;
+            compat = { supportsMidConvoSystemMessages = true; }; }
+          { id = "mini-nothink"; input = [ "text" ]; contextWindow = 65536;
+            compat = { supportsMidConvoSystemMessages = true; }; }
         ];
       };
       plum = {
@@ -127,7 +131,8 @@ let
         models = [
           { id = "qwen3.5-9b"; input = [ "text" ]; contextWindow = 65536;
             cost = { input = 0; output = 0; cacheRead = 0; cacheWrite = 0; };
-            samplingParams = { return_progress = true; }; }
+            samplingParams = { return_progress = true; };
+            compat = { supportsMidConvoSystemMessages = true; }; }
         ];
       };
       grapefruit = {
