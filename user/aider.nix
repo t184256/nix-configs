@@ -2,7 +2,6 @@
 
 let
   ctx256k = 262144;
-  ctx64k = 65536;
 
   mkModel = extra: ctx: name:
     let fullName = "hosted_vllm/${name}"; in {
@@ -26,13 +25,11 @@ let
   # sampling params injected by LiteLLM, don't override here
   mkInteractive = mkModel {} ctx256k;
   mkGrapefruit = mkModel {} ctx256k;
-  mkMini = mkModel {} ctx64k;
 
   # only what slop-forward actually serves (litellm has no catchall anymore)
   models = {
     "default" = mkGrapefruit;  # qwen3.8-flash-next, thinking on
     "interactive" = mkInteractive;  # inkling-2-mini on plum
-    "mini" = mkMini;  # qwen3.5-9b, plum's mini unit
   };
 
   modelSettings = builtins.toJSON (
@@ -58,9 +55,9 @@ in
     enable = lib.mkDefault false;
     package = null;
     settings = {
-      model = "default";
-      editor-model = "mini";
-      weak-model = "mini";
+      model = "interactive";
+      editor-model = "interactive";
+      weak-model = "interactive";
       architect = true;
       alias = builtins.attrValues (
         builtins.mapAttrs (n: mk: (mk n).alias) models

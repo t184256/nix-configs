@@ -227,13 +227,13 @@ let
     advisorJevTimeoutMs = 10000;
     advisorJevTurnGateEveryTurns = 10;  # consider consulting every 10 turns
     advisorJevTurnGateNoulThreshold = 0.7;  # default is 0.8
-    advisorScoutEnabled = true;
-    advisorScoutModel = "litellm/mini-nothink";
+    # advisorScoutEnabled = true;
+    # advisorScoutModel = "litellm/mini-nothink";
     # 64KB manifest worst case: ~27s prefill @ ~590 t/s + ~30-40s decode;
-    advisorScoutTimeoutMs = 120000;
+    # advisorScoutTimeoutMs = 120000;
     # ~32k tokens at the measured 3.22 chars/token
     # below this the un-curated conversation is faster
-    advisorScoutMinConversationChars = 100500;
+    # advisorScoutMinConversationChars = 100500;
   });
 
   # pi-hot-compact: the raw session log stays authoritative, the model sees a
