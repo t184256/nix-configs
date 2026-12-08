@@ -5,19 +5,21 @@ Subject: [PATCH] utils/clipboard: write the primary selection with Linux
  clipboard tools when requested
 
 ---
- packages/coding-agent/src/utils/clipboard.ts | 8 ++++++--
- 1 file changed, 6 insertions(+), 2 deletions(-)
+ packages/coding-agent/src/utils/clipboard.ts | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
 
 diff --git a/packages/coding-agent/src/utils/clipboard.ts b/packages/coding-agent/src/utils/clipboard.ts
-index c1eedc636..a59082392 100644
+index 969c5abcd..c59dba7e6 100644
 --- a/packages/coding-agent/src/utils/clipboard.ts
 +++ b/packages/coding-agent/src/utils/clipboard.ts
-@@ -106,9 +106,13 @@ export async function copyToClipboard(text: string): Promise<void> {
+@@ -106,9 +106,15 @@ export async function copyToClipboard(text: string): Promise<void> {
  		else if (p === "win32") commands.push(["clip", []]);
  		else {
  			if (env.TERMUX_VERSION) commands.push(["termux-clipboard-set", []]);
--			if (env.WAYLAND_DISPLAY) commands.push(["wl-copy", []]);
-+			if (env.WAYLAND_DISPLAY) commands.push(["wl-copy", target === "s" ? ["--selection", "primary"] : []]);
+-			if (env.WAYLAND_DISPLAY) commands.push(["wl-copy", ["-t", "text/plain"]]);
++			if (env.WAYLAND_DISPLAY) {
++				commands.push(["wl-copy", target === "s" ? ["--selection", "primary", "-t", "text/plain"] : ["-t", "text/plain"]]);
++			}
  			if (env.DISPLAY) {
 -				commands.push(["xclip", ["-selection", "clipboard"]], ["xsel", ["--clipboard", "--input"]]);
 +				const selection = target === "s" ? "primary" : "clipboard";

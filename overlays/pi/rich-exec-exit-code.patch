@@ -8,19 +8,19 @@ Subject: [PATCH] store command exit code in bash tool details
  1 file changed, 8 insertions(+), 2 deletions(-)
 
 diff --git a/packages/coding-agent/src/core/tools/bash.ts b/packages/coding-agent/src/core/tools/bash.ts
-index 3ab6bf89c..8e058b9b6 100644
+index 69ab44050..31c367ad9 100644
 --- a/packages/coding-agent/src/core/tools/bash.ts
 +++ b/packages/coding-agent/src/core/tools/bash.ts
-@@ -66,6 +66,8 @@ export type BashToolOutput = Static<typeof bashOutputSchema>;
- export interface BashToolDetails {
- 	truncation?: TruncationResult;
+@@ -70,6 +70,8 @@ export interface BashToolDetails {
  	fullOutputPath?: string;
+ 	/** Why the full output could not be saved to a temp file, when it could not. */
+ 	fullOutputError?: string;
 +	/** Exit code of the command. Absent for in-progress updates and results that threw (abort, timeout). */
 +	exitCode?: number;
  }
  
  /**
-@@ -400,12 +402,16 @@ export function createShellToolDefinition(
+@@ -447,12 +449,16 @@ export function createShellToolDefinition(
  				if (exitCode !== 0) {
  					return {
  						content: [{ type: "text", text: outputText }],

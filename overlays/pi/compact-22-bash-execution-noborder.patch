@@ -8,10 +8,10 @@ Subject: [PATCH 22/24] modes/interactive/components/bash-execution: remove borde
  1 file changed, 30 insertions(+), 15 deletions(-)
 
 diff --git a/packages/coding-agent/src/modes/interactive/components/bash-execution.ts b/packages/coding-agent/src/modes/interactive/components/bash-execution.ts
-index ada9da6e2..1d25d4390 100644
+index 7e085aefe..4ccda7d76 100644
 --- a/packages/coding-agent/src/modes/interactive/components/bash-execution.ts
 +++ b/packages/coding-agent/src/modes/interactive/components/bash-execution.ts
-@@ -11,7 +11,6 @@ import {
+@@ -12,7 +12,6 @@ import {
  } from "../../../core/tools/truncate.ts";
  import { stripAnsi } from "../../../utils/ansi.ts";
  import { theme } from "../theme/theme.ts";
@@ -19,7 +19,7 @@ index ada9da6e2..1d25d4390 100644
  import { keyHint, keyText } from "./keybinding-hints.ts";
  import { truncateToVisualLines } from "./visual-truncate.ts";
  
-@@ -37,12 +36,8 @@ export class BashExecutionComponent extends Container {
+@@ -39,12 +38,8 @@ export class BashExecutionComponent extends Container {
  		this.command = command;
  		this.colorKey = excludeFromContext ? "dim" : "bashMode";
  		this.outputPad = outputPad;
@@ -33,8 +33,8 @@ index ada9da6e2..1d25d4390 100644
  		this.contentContainer = new Container();
  		this.addChild(this.contentContainer);
  
-@@ -53,9 +48,6 @@ export class BashExecutionComponent extends Container {
- 			`Running... (${keyText("tui.select.cancel")} to cancel)`, // Plain text for loader
+@@ -55,9 +50,6 @@ export class BashExecutionComponent extends Container {
+ 			`Running... (${keyText("app.interrupt")} to cancel)`, // Plain text for loader
  		);
  
 -		// Bottom border
@@ -43,7 +43,7 @@ index ada9da6e2..1d25d4390 100644
  		this.updateDisplay();
  	}
  
-@@ -125,11 +117,34 @@ export class BashExecutionComponent extends Container {
+@@ -129,11 +121,34 @@ export class BashExecutionComponent extends Container {
  		});
  
  		// Get the lines to potentially display (after context truncation)
@@ -81,7 +81,7 @@ index ada9da6e2..1d25d4390 100644
  
  		// Rebuild content container
  		this.contentContainer.clear();
-@@ -138,11 +153,11 @@ export class BashExecutionComponent extends Container {
+@@ -142,11 +157,11 @@ export class BashExecutionComponent extends Container {
  		const header = new Text(theme.fg(this.colorKey, theme.bold(`$ ${this.command}`)), this.outputPad, 0);
  		this.contentContainer.addChild(header);
  

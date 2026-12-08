@@ -9,7 +9,7 @@ Subject: [PATCH] show explicit completion status with duration in bash tool
  1 file changed, 33 insertions(+), 8 deletions(-)
 
 diff --git a/packages/coding-agent/src/core/tools/renderers/bash.ts b/packages/coding-agent/src/core/tools/renderers/bash.ts
-index 4631b6b2c..6932a7e72 100644
+index 00b7a93fd..9be025679 100644
 --- a/packages/coding-agent/src/core/tools/renderers/bash.ts
 +++ b/packages/coding-agent/src/core/tools/renderers/bash.ts
 @@ -12,7 +12,7 @@ import { VisualLinePreview } from "../../../modes/interactive/components/visual-
@@ -35,8 +35,8 @@ index 4631b6b2c..6932a7e72 100644
 +	let output = rawOutput.trim();
  	const truncation = result.details?.truncation;
  	const fullOutputPath = result.details?.fullOutputPath;
- 	if (!options.isPartial && truncation?.truncated && fullOutputPath && output.endsWith("]")) {
-@@ -47,10 +50,12 @@ function rebuildBashResultRenderComponent(
+ 	const fullOutputError = result.details?.fullOutputError;
+@@ -50,10 +53,12 @@ function rebuildBashResultRenderComponent(
  	}
  
  	if (output) {
@@ -53,7 +53,7 @@ index 4631b6b2c..6932a7e72 100644
  
  		if (options.expanded) {
  			component.addChild(new Text(`\n${styledOutput}`, 0, 0));
-@@ -86,7 +91,20 @@ function rebuildBashResultRenderComponent(
+@@ -91,7 +96,20 @@ function rebuildBashResultRenderComponent(
  		component.addChild(new Text(`\n${theme.fg("warning", `[${warnings.join(". ")}]`)}`, 0, 0));
  	}
  
@@ -75,7 +75,7 @@ index 4631b6b2c..6932a7e72 100644
  }
  
  /** Shell renderers are shared by bash and powershell, which differ only in the prompt they display. */
-@@ -101,7 +119,14 @@ export function createShellRenderers(prompt: string): Pick<ToolDefinition<any, a
+@@ -106,7 +124,14 @@ export function createShellRenderers(prompt: string): Pick<ToolDefinition<any, a
  		renderResult(result, options, _theme, context) {
  			const timerText = toolTimerText(context, options.isPartial);
  			const component = (context.lastComponent as Container | undefined) ?? new Container();
