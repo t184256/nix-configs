@@ -49,6 +49,7 @@ let
     ./compact-22-bash-execution-noborder.patch
     ./compact-23-footer-routed-model.patch
     ./compact-24-bash-spacers.patch
+    ./compact-25-skill-invocation-depad.patch
 
     ./clipboard-primary-selection.patch
     ./fullscreen-clipboard-paste.patch

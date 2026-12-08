@@ -1,0 +1,27 @@
+From 54b43e7eeb9324a39444f6885e9b665bfa73a6d5 Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:31:08 +0100
+Subject: [PATCH 25/25] modes/interactive/components/skill-invocation-message: depad
+
+Drop the top/bottom vertical padding of the box so the collapsed [skill]
+header line is not surrounded by blank lines.
+---
+ .../modes/interactive/components/skill-invocation-message.ts    | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/skill-invocation-message.ts b/packages/coding-agent/src/modes/interactive/components/skill-invocation-message.ts
+index 9ad3095..65ae340 100644
+--- a/packages/coding-agent/src/modes/interactive/components/skill-invocation-message.ts
++++ b/packages/coding-agent/src/modes/interactive/components/skill-invocation-message.ts
+@@ -26,7 +26,7 @@ export class SkillInvocationMessageComponent extends Box {
+ 		messageId?: string,
+ 		timestamp?: string,
+ 	) {
+-		super(outputPad, 1, (t) => theme.bg("customMessageBg", t));
++		super(outputPad, 0, (t) => theme.bg("customMessageBg", t));
+ 		this.skillBlock = skillBlock;
+ 		this.markdownTheme = markdownTheme;
+ 		this.markdownTransformers = markdownTransformers;
+-- 
+2.56.0
+
