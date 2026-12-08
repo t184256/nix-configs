@@ -13,10 +13,10 @@ Subject: [PATCH 25/26] tui, modes/interactive: middle-click paste and terminal c
  5 files changed, 142 insertions(+), 19 deletions(-)
 
 diff --git a/packages/coding-agent/src/modes/interactive/interactive-mode.ts b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
-index 145d1b2cd..d85ab1fe3 100644
+index fe5a522a8..b49c51fc4 100644
 --- a/packages/coding-agent/src/modes/interactive/interactive-mode.ts
 +++ b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
-@@ -622,6 +622,7 @@ export class InteractiveMode {
+@@ -770,6 +770,7 @@ export class InteractiveMode {
  			logDirectory: getAgentDir(),
  			terminal: options.terminal,
  			onRightClickPaste: this.onRightClickPaste,
@@ -24,7 +24,7 @@ index 145d1b2cd..d85ab1fe3 100644
  			fullscreenCopyOnSelect: this.settingsManager.getFullscreenCopyOnSelect(),
  			fullscreenWheelScrollLines: this.settingsManager.getFullscreenWheelScrollLines(),
  		});
-@@ -910,6 +911,7 @@ export class InteractiveMode {
+@@ -1077,6 +1078,7 @@ export class InteractiveMode {
  			logDirectory: getAgentDir(),
  			terminal,
  			onRightClickPaste: this.onRightClickPaste,
@@ -32,7 +32,7 @@ index 145d1b2cd..d85ab1fe3 100644
  			fullscreenCopyOnSelect: this.settingsManager.getFullscreenCopyOnSelect(),
  			fullscreenWheelScrollLines: this.settingsManager.getFullscreenWheelScrollLines(),
  		});
-@@ -3139,7 +3141,9 @@ export class InteractiveMode {
+@@ -3374,7 +3376,9 @@ export class InteractiveMode {
  		const handleInput = target?.handleInput;
  		if (!target || !handleInput) return;
  		try {
@@ -106,7 +106,7 @@ index 6487c1c6f..e5ff749e6 100644
  
  /** Stable reference for components while InteractiveMode replaces the active renderer. */
 diff --git a/packages/coding-agent/src/utils/clipboard.ts b/packages/coding-agent/src/utils/clipboard.ts
-index a59082392..9a4cecdfc 100644
+index 05fe40ffc..6d2103a2d 100644
 --- a/packages/coding-agent/src/utils/clipboard.ts
 +++ b/packages/coding-agent/src/utils/clipboard.ts
 @@ -17,15 +17,31 @@ function isRemoteSession(env: NodeJS.ProcessEnv): boolean {
@@ -211,16 +211,16 @@ index a59082392..9a4cecdfc 100644
  	const p = platform();
  	const env = process.env;
  	let copied = false;
-@@ -125,7 +165,7 @@ export async function copyToClipboard(text: string): Promise<void> {
+@@ -127,7 +167,7 @@ export async function copyToClipboard(text: string): Promise<void> {
  	let osc52Emitted = false;
- 	if (!copied && p === "linux" && isWSL(env)) {
+ 	if (!copied && isWSL(p, env)) {
  		// Windows Terminal supports OSC 52; prefer it over the slower PowerShell round trip.
 -		if (env.WT_SESSION) osc52Emitted = emitOsc52(text);
 +		if (env.WT_SESSION) osc52Emitted = emitOsc52(text, target);
  		copied = osc52Emitted || (await copyViaWindowsClipboard(text));
  	}
  	// OSC 52 cannot be verified, so a desktop session with a display reports the failure
-@@ -134,7 +174,7 @@ export async function copyToClipboard(text: string): Promise<void> {
+@@ -136,7 +176,7 @@ export async function copyToClipboard(text: string): Promise<void> {
  	const headless = p === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY && !env.TERMUX_VERSION;
  	let oversized = false;
  	if (!osc52Emitted && (isRemoteSession(env) || (!copied && headless))) {
@@ -230,10 +230,10 @@ index a59082392..9a4cecdfc 100644
  	}
  	if (copied) return;
 diff --git a/packages/tui/src/tui-alt-screen.ts b/packages/tui/src/tui-alt-screen.ts
-index e92f5c953..bb38028ed 100644
+index 439540e0e..4580eeb1f 100644
 --- a/packages/tui/src/tui-alt-screen.ts
 +++ b/packages/tui/src/tui-alt-screen.ts
-@@ -188,6 +188,8 @@ export interface TuiAltScreenOptions {
+@@ -189,6 +189,8 @@ export interface TuiAltScreenOptions {
  	openUrl?: (url: string) => void;
  	/** Handle an unmodified secondary-button press for clipboard paste. Currently enabled on Windows only. */
  	onRightClickPaste?: () => void;
@@ -242,7 +242,7 @@ index e92f5c953..bb38028ed 100644
  	/** Automatically copy selected text to the clipboard on mouse release (default: true). */
  	copyOnSelect?: boolean;
  	/**
-@@ -249,6 +251,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
+@@ -259,6 +261,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
  	private readonly scrollToEndIndicator?: () => string;
  	private readonly openUrl?: (url: string) => void;
  	private readonly onRightClickPaste?: () => void;
@@ -250,7 +250,7 @@ index e92f5c953..bb38028ed 100644
  	private copyOnSelect: boolean;
  	private readonly copySelection?: (text: string) => Promise<boolean | string>;
  
-@@ -276,6 +279,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
+@@ -286,6 +289,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
  		this.scrollToEndIndicator = options.scrollToEndIndicator;
  		this.openUrl = options.openUrl;
  		this.onRightClickPaste = options.onRightClickPaste;
@@ -258,7 +258,7 @@ index e92f5c953..bb38028ed 100644
  		this.copyOnSelect = options.copyOnSelect ?? true;
  		this.copySelection = options.copySelection;
  		this.addInputListener((data) => this.handleViewportInput(data));
-@@ -958,6 +962,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
+@@ -981,6 +985,7 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
  		}
  
  		if (this.handleRightClickPaste(raw)) return;
@@ -266,7 +266,7 @@ index e92f5c953..bb38028ed 100644
  		this.handleSelectionMouseEvent(raw);
  	}
  
-@@ -1015,6 +1020,24 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
+@@ -1040,6 +1045,24 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
  		};
  	}
  
@@ -291,7 +291,7 @@ index e92f5c953..bb38028ed 100644
  	private handleRightClickPaste(event: SgrMouseEvent): boolean {
  		if (
  			!this.onRightClickPaste ||
-@@ -1480,7 +1503,9 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
+@@ -1506,7 +1529,9 @@ export class TuiAltScreen extends TuiBase implements ViewportTUI {
  			);
  			return ok;
  		}
@@ -303,10 +303,10 @@ index e92f5c953..bb38028ed 100644
  		return true;
  	}
 diff --git a/packages/tui/src/tui.ts b/packages/tui/src/tui.ts
-index 56a983b17..6350a7974 100644
+index 66725297e..c04282486 100644
 --- a/packages/tui/src/tui.ts
 +++ b/packages/tui/src/tui.ts
-@@ -508,6 +508,7 @@ export abstract class TuiBase extends Container implements TUI {
+@@ -597,6 +597,7 @@ export abstract class TuiBase extends Container implements TUI {
  	public terminal: Terminal;
  	private focusedComponent: Component | null = null;
  	private inputListeners = new Set<TuiInputListener>();
@@ -314,7 +314,7 @@ index 56a983b17..6350a7974 100644
  
  	/** Global callback for debug key (Shift+Ctrl+D). Called before input is forwarded to focused component. */
  	public onDebug?: () => void;
-@@ -985,6 +986,7 @@ export abstract class TuiBase extends Container implements TUI {
+@@ -1131,6 +1132,7 @@ export abstract class TuiBase extends Container implements TUI {
  			this.terminal.write("\x1b[?2031l");
  		}
  		this.beforeTerminalStop(options);
@@ -322,7 +322,7 @@ index 56a983b17..6350a7974 100644
  		this.terminal.showCursor();
  		this.terminal.stop();
  		this.afterTerminalStop(options);
-@@ -1082,6 +1084,11 @@ export abstract class TuiBase extends Container implements TUI {
+@@ -1240,6 +1242,11 @@ export abstract class TuiBase extends Container implements TUI {
  			return;
  		}
  
@@ -334,7 +334,7 @@ index 56a983b17..6350a7974 100644
  		// Global debug key handler (Shift+Ctrl+D)
  		if (matchesKey(data, "shift+ctrl+d") && this.onDebug) {
  			this.onDebug();
-@@ -1188,6 +1195,43 @@ export abstract class TuiBase extends Container implements TUI {
+@@ -1346,6 +1353,43 @@ export abstract class TuiBase extends Container implements TUI {
  		return true;
  	}
  
