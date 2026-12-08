@@ -1,0 +1,26 @@
+From ef0c3f730851668414f6b1fbdda095aa31f958cb Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:13 +0100
+Subject: [PATCH 26/32] modes/interactive/components/compaction-summary-message:
+ de-pad
+
+---
+ .../modes/interactive/components/compaction-summary-message.ts  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts b/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts
+index 8b6ebb2..16b3912 100644
+--- a/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts
++++ b/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts
+@@ -25,7 +25,7 @@ export class CompactionSummaryMessageComponent extends Box {
+ 		messageId?: string,
+ 		timestamp?: string,
+ 	) {
+-		super(outputPad, 1, (t) => theme.bg("customMessageBg", t));
++		super(outputPad, 0, (t) => theme.bg("customMessageBg", t));
+ 		this.message = message;
+ 		this.markdownTheme = markdownTheme;
+ 		this.markdownTransformers = markdownTransformers;
+-- 
+2.56.0
+

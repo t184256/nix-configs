@@ -50,6 +50,13 @@ let
     ./compact-23-footer-routed-model.patch
     ./compact-24-bash-spacers.patch
     ./compact-25-skill-invocation-depad.patch
+    ./compact-26-compaction-summary-depad.patch
+    ./compact-27-compaction-summary-spacers.patch
+    ./compact-28-branch-summary-depad.patch
+    ./compact-29-branch-summary-spacers.patch
+    ./compact-30-custom-message-spacers.patch
+    ./compact-31-custom-entry-depad.patch
+    ./compact-32-custom-entry-spacers.patch
 
     ./clipboard-primary-selection.patch
     ./fullscreen-clipboard-paste.patch

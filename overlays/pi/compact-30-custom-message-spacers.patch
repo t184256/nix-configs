@@ -1,0 +1,43 @@
+From 02c66a43637bfe4ce55bd714724320e4ec52a0f9 Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:53 +0100
+Subject: [PATCH 30/32] modes/interactive/components/custom-message: remove spacers
+
+Drop the spacer above the box and the spacer between the label and content.
+(Box padding was already dropped by compact-06.)
+---
+ .../src/modes/interactive/components/custom-message.ts       | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/custom-message.ts b/packages/coding-agent/src/modes/interactive/components/custom-message.ts
+index ab80b05..b354ff4 100644
+--- a/packages/coding-agent/src/modes/interactive/components/custom-message.ts
++++ b/packages/coding-agent/src/modes/interactive/components/custom-message.ts
+@@ -1,6 +1,6 @@
+ import type { TextContent } from "@earendil-works/pi-ai";
+ import type { Component } from "@earendil-works/pi-tui";
+-import { Box, Container, Markdown, type MarkdownTheme, Spacer, Text } from "@earendil-works/pi-tui";
++import { Box, Container, Markdown, type MarkdownTheme, Text } from "@earendil-works/pi-tui";
+ import type { MarkdownTransformer, MessageRenderer } from "../../../core/extensions/types.ts";
+ import type { CustomMessage } from "../../../core/messages.ts";
+ import { getMarkdownTheme, theme } from "../theme/theme.ts";
+@@ -41,8 +41,6 @@ export class CustomMessageComponent extends Container {
+ 		this.messageId = messageId;
+ 		this.timestamp = timestamp;
+ 
+-		this.addChild(new Spacer(1));
+-
+ 		// Create box with purple background (used for default rendering)
+ 		this.box = new Box(0, 0, (t) => theme.bg("customMessageBg", t));
+ 
+@@ -103,7 +101,6 @@ export class CustomMessageComponent extends Container {
+ 		// Default rendering: label + content
+ 		const label = theme.fg("customMessageLabel", `\x1b[1m[${this.message.customType}]\x1b[22m`);
+ 		this.box.addChild(new Text(label, 0, 0));
+-		this.box.addChild(new Spacer(1));
+ 
+ 		// Extract text content
+ 		let text: string;
+-- 
+2.56.0
+

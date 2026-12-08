@@ -1,0 +1,31 @@
+From 4dbbce35189e3e261541d34d9513dae3d749dcbb Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:47 +0100
+Subject: [PATCH 29/32] modes/interactive/components/branch-summary-message: remove
+ spacer
+
+---
+ .../src/modes/interactive/components/branch-summary-message.ts | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts b/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts
+index c748cdc..7d82279 100644
+--- a/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts
++++ b/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts
+@@ -1,4 +1,4 @@
+-import { Box, Container, Markdown, type MarkdownTheme, MouseRegion, Spacer, Text } from "@earendil-works/pi-tui";
++import { Box, Container, Markdown, type MarkdownTheme, MouseRegion, Text } from "@earendil-works/pi-tui";
+ import type { MarkdownTransformer } from "../../../core/extensions/types.ts";
+ import type { BranchSummaryMessage } from "../../../core/messages.ts";
+ import { getMarkdownTheme, theme } from "../theme/theme.ts";
+@@ -54,7 +54,6 @@ export class BranchSummaryMessageComponent extends Box {
+ 
+ 		const label = theme.fg("customMessageLabel", `\x1b[1m[branch]\x1b[22m`);
+ 		content.addChild(new Text(label, 0, 0));
+-		content.addChild(new Spacer(1));
+ 
+ 		if (this.expanded) {
+ 			const header = "**Branch Summary**\n\n";
+-- 
+2.56.0
+

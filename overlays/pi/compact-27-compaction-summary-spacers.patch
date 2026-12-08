@@ -1,0 +1,32 @@
+From 5f97d9586e28a794532d64c6f200f19a2746c746 Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:17 +0100
+Subject: [PATCH 27/32] modes/interactive/components/compaction-summary-message:
+ de-spacer
+
+Drop the spacer between the [compaction] label and content.
+---
+ .../modes/interactive/components/compaction-summary-message.ts | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts b/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts
+index 16b3912..1c5295f 100644
+--- a/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts
++++ b/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts
+@@ -1,4 +1,4 @@
+-import { Box, Container, Markdown, type MarkdownTheme, MouseRegion, Spacer, Text } from "@earendil-works/pi-tui";
++import { Box, Container, Markdown, type MarkdownTheme, MouseRegion, Text } from "@earendil-works/pi-tui";
+ import type { MarkdownTransformer } from "../../../core/extensions/types.ts";
+ import type { CompactionSummaryMessage } from "../../../core/messages.ts";
+ import { getMarkdownTheme, theme } from "../theme/theme.ts";
+@@ -55,7 +55,6 @@ export class CompactionSummaryMessageComponent extends Box {
+ 		const tokenStr = this.message.tokensBefore.toLocaleString();
+ 		const label = theme.fg("customMessageLabel", `\x1b[1m[compaction]\x1b[22m`);
+ 		content.addChild(new Text(label, 0, 0));
+-		content.addChild(new Spacer(1));
+ 
+ 		if (this.expanded) {
+ 			const header = `**Compacted from ${tokenStr} tokens**\n\n`;
+-- 
+2.56.0
+

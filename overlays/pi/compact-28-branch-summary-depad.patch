@@ -1,0 +1,25 @@
+From 45b482d708c1d027cede741cbce9c42d2eaa6fca Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:20 +0100
+Subject: [PATCH 28/32] modes/interactive/components/branch-summary-message: de-pad
+
+---
+ .../src/modes/interactive/components/branch-summary-message.ts  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts b/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts
+index cb42648..c748cdc 100644
+--- a/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts
++++ b/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts
+@@ -25,7 +25,7 @@ export class BranchSummaryMessageComponent extends Box {
+ 		messageId?: string,
+ 		timestamp?: string,
+ 	) {
+-		super(outputPad, 1, (t) => theme.bg("customMessageBg", t));
++		super(outputPad, 0, (t) => theme.bg("customMessageBg", t));
+ 		this.message = message;
+ 		this.markdownTheme = markdownTheme;
+ 		this.markdownTransformers = markdownTransformers;
+-- 
+2.56.0
+

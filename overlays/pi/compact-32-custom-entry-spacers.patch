@@ -1,0 +1,32 @@
+From 3211199e9bb7ed6d30716683b6f0158be5450194 Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:59 +0100
+Subject: [PATCH 32/32] modes/interactive/components/custom-entry: remove spacer
+
+Drop the spacer above the renderer component.
+---
+ .../src/modes/interactive/components/custom-entry.ts           | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/custom-entry.ts b/packages/coding-agent/src/modes/interactive/components/custom-entry.ts
+index 5dcaaaa..9405b58 100644
+--- a/packages/coding-agent/src/modes/interactive/components/custom-entry.ts
++++ b/packages/coding-agent/src/modes/interactive/components/custom-entry.ts
+@@ -1,5 +1,5 @@
+ import type { Component } from "@earendil-works/pi-tui";
+-import { Box, Container, Spacer, Text } from "@earendil-works/pi-tui";
++import { Box, Container, Text } from "@earendil-works/pi-tui";
+ import type { EntryRenderer } from "../../../core/extensions/types.ts";
+ import type { CustomEntry } from "../../../core/session-manager.ts";
+ import { theme } from "../theme/theme.ts";
+@@ -64,7 +64,6 @@ export class CustomEntryComponent extends Container {
+ 		}
+ 
+ 		this.customComponent = component;
+-		this.addChild(new Spacer(1));
+ 		this.addChild(component);
+ 	}
+ }
+-- 
+2.56.0
+

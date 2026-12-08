@@ -1,0 +1,26 @@
+From c61a286089ba17f358c6b1e30e72e4b37551b9f8 Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Wed, 9 Dec 2026 00:42:56 +0100
+Subject: [PATCH 31/32] modes/interactive/components/custom-entry: de-pad
+
+Drop the error fallback box vertical padding.
+---
+ .../src/modes/interactive/components/custom-entry.ts            | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/custom-entry.ts b/packages/coding-agent/src/modes/interactive/components/custom-entry.ts
+index 81d381e..5dcaaaa 100644
+--- a/packages/coding-agent/src/modes/interactive/components/custom-entry.ts
++++ b/packages/coding-agent/src/modes/interactive/components/custom-entry.ts
+@@ -54,7 +54,7 @@ export class CustomEntryComponent extends Container {
+ 			component = this.renderer(this.entry, { expanded: this._expanded, keyText, keyHint }, theme);
+ 		} catch (error) {
+ 			const message = error instanceof Error ? error.message : String(error);
+-			const box = new Box(this.outputPad, 1, (text) => theme.bg("customMessageBg", text));
++			const box = new Box(this.outputPad, 0, (text) => theme.bg("customMessageBg", text));
+ 			box.addChild(new Text(theme.fg("error", `[${this.entry.customType}] renderer failed: ${message}`), 0, 0));
+ 			component = box;
+ 		}
+-- 
+2.56.0
+
