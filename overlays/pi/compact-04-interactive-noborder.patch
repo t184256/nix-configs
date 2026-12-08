@@ -1,7 +1,7 @@
 From 15db7cd79bb35e2dfe21463e043cbe3a1164bd98 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Mon, 27 Jul 2026 18:51:23 +0000
-Subject: [PATCH 04/25] modes/interactive/interactive-mode: remove
+Subject: [PATCH 04/32] modes/interactive/interactive-mode: remove
  borders
 
 ---

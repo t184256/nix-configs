@@ -1,7 +1,7 @@
 From 4d87da3aaa2c02fa931a79a1bb44a40af147d127 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 21:37:29 +0000
-Subject: [PATCH 01/25] src/core/tools/renderers/edit: remove spacers
+Subject: [PATCH 01/32] src/core/tools/renderers/edit: remove spacers
 
 ---
  packages/coding-agent/src/core/tools/renderers/edit.ts | 6 +++---

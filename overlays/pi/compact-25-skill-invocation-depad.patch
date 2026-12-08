@@ -1,7 +1,7 @@
 From 54b43e7eeb9324a39444f6885e9b665bfa73a6d5 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 9 Dec 2026 00:31:08 +0100
-Subject: [PATCH 25/25] modes/interactive/components/skill-invocation-message: depad
+Subject: [PATCH 25/32] modes/interactive/components/skill-invocation-message: depad
 
 Drop the top/bottom vertical padding of the box so the collapsed [skill]
 header line is not surrounded by blank lines.

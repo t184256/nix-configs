@@ -1,7 +1,7 @@
 From a1ca708b3b27608d15171ba41894672c0e543eba Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 22:48:31 +0000
-Subject: [PATCH 07/25] modes/interactive/components/tool-execution: remove
+Subject: [PATCH 07/32] modes/interactive/components/tool-execution: remove
  spacers and padding
 
 ---

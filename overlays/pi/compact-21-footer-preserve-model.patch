@@ -1,7 +1,7 @@
 From 46cabd8d881ea056665d28689a6028229f9ce0c8 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 19 Aug 2026 00:43:32 +0200
-Subject: [PATCH 21/25] modes/interactive/components/footer: keep model name
+Subject: [PATCH 21/32] modes/interactive/components/footer: keep model name
  when truncating
 
 ---

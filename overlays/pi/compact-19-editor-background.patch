@@ -1,7 +1,7 @@
 From d1fa6bc6288776620a5cf60745495717d126a375 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Mon, 27 Jul 2026 19:01:27 +0000
-Subject: [PATCH 19/25] tui: grey background for editor input field
+Subject: [PATCH 19/32] tui: grey background for editor input field
 
 ---
  packages/tui/src/components/editor.ts | 8 ++++++--

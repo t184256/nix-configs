@@ -1,7 +1,7 @@
 From a4195e5f28105d5548cc9ab028fd4a085bcdf46d Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Sat, 20 Jun 2026 00:07:11 +0000
-Subject: [PATCH 10/25] core/tools/edit: depad
+Subject: [PATCH 10/32] core/tools/edit: depad
 
 ---
  packages/coding-agent/src/core/tools/renderers/edit.ts | 2 +-

@@ -1,7 +1,7 @@
 From 34a729831b789a10b60d202661e4913371c59ca2 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Fri, 19 Jun 2026 21:37:13 +0000
-Subject: [PATCH 15/25] modes/interactive/components/tool-execution: depad
+Subject: [PATCH 15/32] modes/interactive/components/tool-execution: depad
 
 ---
  .../src/modes/interactive/components/tool-execution.ts          | 2 +-
