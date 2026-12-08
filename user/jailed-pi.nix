@@ -174,7 +174,7 @@ let
       "extensions/no-tail-pipe.ts"
       "extensions/jev-classifier.ts"
       "extensions/summarize-branch-on-batch.ts"
-      "extensions/skills-as-system-messages.ts"
+      "extensions/skills-as-tool-calls.ts"
     ];
     packages = [
       "npm:pi-web-access@0.48.0"
@@ -196,8 +196,8 @@ let
   # summarize-branch-on-batch: /tree branch summaries on litellm/batch
   summarizeBranchOnBatchSrc = pkgs.summarize-branch-on-batch;
 
-  # skills-as-system-messages: skill loads become system messages
-  skillsAsSystemMessagesSrc = pkgs.skills-as-system-messages;
+  # skills-as-tool-calls: skill autoloads become synthetic load_skill exchanges
+  skillsAsToolCallsSrc = pkgs.skills-as-tool-calls;
 
   # npm-based extensions, copied into a single node_modules tree (incl. deps)
   piNpmNodeModules = pkgs.runCommand "pi-npm-node-modules" {} ''
@@ -544,8 +544,8 @@ let
       (noescape "~/.pi/agent/extensions/jev-classifier.ts"))
     (ro-bind summarizeBranchOnBatchSrc
       (noescape "~/.pi/agent/extensions/summarize-branch-on-batch.ts"))
-    (ro-bind skillsAsSystemMessagesSrc
-      (noescape "~/.pi/agent/extensions/skills-as-system-messages.ts"))
+    (ro-bind skillsAsToolCallsSrc
+      (noescape "~/.pi/agent/extensions/skills-as-tool-calls.ts"))
     (ro-bind piNpmNodeModules (noescape "~/.pi/agent/npm/node_modules"))
   ];
 
