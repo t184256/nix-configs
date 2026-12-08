@@ -1,44 +1,44 @@
 diff --git a/dist/index.js b/dist/index.js
-index a66ac06..3cb1d8d 100644
+index 493b124..3c56f3a 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -4615,7 +4615,7 @@ var hiddenThinkingLabel = (theme) => {
+@@ -13881,7 +13881,7 @@ var hiddenThinkingLabel = (theme) => {
  var renderThinkingMarkdown = (thinking, theme) => piHideThinkingEnabled() ? hiddenThinkingLabel(theme) : new ThinkingMarkdown(thinking, theme);
  var resolveAdvisorRequest = (question) => question?.trim() || undefined;
  var renderAdvisorCallBox = (question, theme, followUp = false) => {
 -  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
 +  const box = new Box(0, 0, (text) => theme.bg("customMessageBg", text));
    const label = theme.fg("customMessageLabel", theme.bold("[advisor]"));
-   const title = theme.fg("customMessageText", followUp ? "Executor → Advisor · Follow-up" : "Executor → Advisor");
+   const title = theme.fg("customMessageText", followUp ? `${t("render.executorToAdvisor", "Executor → Advisor")} · ${t("render.followUp", "Follow-up")}` : t("render.executorToAdvisor", "Executor → Advisor"));
    box.addChild(new Text(question ? `${label} ${title}
-@@ -7199,7 +7199,7 @@ var manualCallRenderer = (runtime) => (entry, { expanded }, theme) => {
+@@ -17140,7 +17140,7 @@ var manualCallRenderer = (runtime) => (entry, { expanded }, theme) => {
  };
  var manualResultRenderer = (message, { expanded }, theme) => {
    const { details } = message;
--  const box = new Box2(1, 1, (text) => theme.bg("customMessageBg", text));
-+  const box = new Box2(0, 0, (text) => theme.bg("customMessageBg", text));
+-  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
++  const box = new Box(0, 0, (text) => theme.bg("customMessageBg", text));
    const advice = details?.text ?? (isString(message.content) ? message.content : "(Advisor returned no advice.)");
-   box.addChild(new Text4(renderAdvisorResponseHeader(hasSoundVerdict(advice), theme), 0, 0));
+   box.addChild(new Text(renderAdvisorResponseHeader(hasSoundVerdict(advice), theme), 0, 0));
    if (details?.advisor) {
-@@ -7222,7 +7222,7 @@ var manualResultRenderer = (message, { expanded }, theme) => {
-   return box;
+@@ -17163,7 +17163,7 @@ var manualResultRenderer = (message, { expanded }, theme) => {
+   return rowsFromComponent(box);
  };
  var outcomeStatsRenderer = (message, _options, theme) => {
--  const box = new Box2(1, 1, (text) => theme.bg("customMessageBg", text));
-+  const box = new Box2(0, 0, (text) => theme.bg("customMessageBg", text));
-   box.addChild(new Text4(theme.fg("accent", theme.bold("◆ ADVISOR · OUTCOME STATS")), 0, 0));
-   box.addChild(new Markdown3(formatAdvisorStats(message.details ?? { malformedLines: 0 }), 0, 0, getMarkdownTheme3()));
-   return box;
-@@ -9152,7 +9152,7 @@ var renderFinalAdvisorResult = (box, result, expanded, theme, context) => {
-   box.addChild(new Markdown4(adviceForDisplay(displayAdvice, expanded), 0, 0, getMarkdownTheme4()));
+-  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
++  const box = new Box(0, 0, (text) => theme.bg("customMessageBg", text));
+   box.addChild(new Text(theme.fg("accent", theme.bold("◆ ADVISOR · OUTCOME STATS")), 0, 0));
+   box.addChild(new Markdown(formatAdvisorStats(message.details ?? { malformedLines: 0 }), 0, 0, markdownThemeFor(theme)));
+   return rowsFromComponent(box);
+@@ -19167,7 +19167,7 @@ var renderFinalAdvisorResult = (box, result, expanded, theme, context) => {
+   box.addChild(new Markdown(adviceForDisplay(displayAdvice, expanded), 0, 0, markdownThemeFor(theme)));
  };
  var renderAdvisorResult = (result, { isPartial, expanded }, theme, context) => {
--  const box = context.lastComponent instanceof Box3 ? context.lastComponent : new Box3(1, 0, (text) => theme.bg("customMessageBg", text));
-+  const box = context.lastComponent instanceof Box3 ? context.lastComponent : new Box3(0, 0, (text) => theme.bg("customMessageBg", text));
+-  const box = context.state.box ?? (context.lastComponent instanceof Box ? context.lastComponent : new Box(1, 0, (text) => theme.bg("customMessageBg", text)));
++  const box = context.state.box ?? (context.lastComponent instanceof Box ? context.lastComponent : new Box(0, 0, (text) => theme.bg("customMessageBg", text)));
+   context.state.box = box;
    box.setBgFn((text) => theme.bg("customMessageBg", text));
    box.clear();
-   if (isPartial) {
-@@ -9160,7 +9160,6 @@ var renderAdvisorResult = (result, { isPartial, expanded }, theme, context) => {
+@@ -19176,7 +19176,6 @@ var renderAdvisorResult = (result, { isPartial, expanded }, theme, context) => {
    } else {
      renderFinalAdvisorResult(box, result, expanded, theme, context);
    }
@@ -46,36 +46,36 @@ index a66ac06..3cb1d8d 100644
    return box;
  };
  
-@@ -9816,13 +9815,13 @@ var addUsageLine = (box, details, theme) => {
+@@ -19843,13 +19842,13 @@ var addUsageLine = (box, details, theme) => {
  };
- var callQuestionRenderer = (message, _options, theme) => renderAdvisorCallBox(message.details?.question, theme);
+ var callQuestionRenderer = (message, _options, theme) => rowsFromComponent(renderAdvisorCallBox(message.details?.question, theme));
  var scoutResultRenderer = (entry, { expanded }, theme) => {
--  const box = new Box4(1, 1, (text) => theme.bg("customMessageBg", text));
-+  const box = new Box4(0, 0, (text) => theme.bg("customMessageBg", text));
+-  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
++  const box = new Box(0, 0, (text) => theme.bg("customMessageBg", text));
    renderScoutDetails(box, entry.data, Boolean(expanded), theme);
-   return box;
+   return rowsFromComponent(box);
  };
  var turnGateResultRenderer = (message, { expanded }, theme) => {
    const { details } = message;
--  const box = new Box4(1, 1, (text) => theme.bg("customMessageBg", text));
-+  const box = new Box4(0, 0, (text) => theme.bg("customMessageBg", text));
-   box.addChild(new Text7(theme.fg("warning", theme.bold("◆ ADVISOR · TURN REVIEW")), 0, 0));
+-  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
++  const box = new Box(0, 0, (text) => theme.bg("customMessageBg", text));
+   box.addChild(new Text(theme.fg("warning", theme.bold("◆ ADVISOR · TURN REVIEW")), 0, 0));
    if (details?.advisor) {
-     box.addChild(new Text7(theme.fg("dim", `  ${details.advisor}`), 0, 0));
-@@ -9837,7 +9836,7 @@ var turnGateResultRenderer = (message, { expanded }, theme) => {
+     box.addChild(new Text(theme.fg("dim", `  ${details.advisor}`), 0, 0));
+@@ -19864,7 +19863,7 @@ var turnGateResultRenderer = (message, { expanded }, theme) => {
  };
  var loopResultRenderer = (message, { expanded }, theme) => {
    const { details } = message;
--  const box = new Box4(1, 1, (text) => theme.bg("customMessageBg", text));
-+  const box = new Box4(0, 0, (text) => theme.bg("customMessageBg", text));
-   box.addChild(new Text7(theme.fg("warning", theme.bold(`◆ ADVISOR GATE: ${details?.decision ?? "failure"}`)), 0, 0));
+-  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
++  const box = new Box(0, 0, (text) => theme.bg("customMessageBg", text));
+   box.addChild(new Text(theme.fg("warning", theme.bold(`◆ ADVISOR GATE: ${details?.decision ?? "failure"}`)), 0, 0));
    if (details?.advisor) {
-     box.addChild(new Text7(theme.fg("dim", `  ${details.advisor}`), 0, 0));
+     box.addChild(new Text(theme.fg("dim", `  ${details.advisor}`), 0, 0));
 diff --git a/src/commands/renderers.ts b/src/commands/renderers.ts
-index 80906ec..e8de22f 100644
+index 41e8b7c..b166271 100644
 --- a/src/commands/renderers.ts
 +++ b/src/commands/renderers.ts
-@@ -69,7 +69,7 @@ const manualResultRenderer: MessageRenderer<ManualResultDetails> = (
+@@ -72,7 +72,7 @@ const manualResultRenderer: MessageRenderer<ManualResultDetails> = (
    theme
  ) => {
    const { details } = message;
@@ -84,7 +84,7 @@ index 80906ec..e8de22f 100644
  
    const advice =
      details?.text ??
-@@ -121,7 +121,7 @@ const outcomeStatsRenderer: MessageRenderer<AdvisorStatsDetails> = (
+@@ -129,7 +129,7 @@ const outcomeStatsRenderer: MessageRenderer<AdvisorStatsDetails> = (
    _options,
    theme
  ) => {
@@ -94,10 +94,10 @@ index 80906ec..e8de22f 100644
      new Text(theme.fg("accent", theme.bold("◆ ADVISOR · OUTCOME STATS")), 0, 0)
    );
 diff --git a/src/tools/register-renderers.ts b/src/tools/register-renderers.ts
-index 8af2fcf..bf3fc85 100644
+index 0f2cce2..ade722d 100644
 --- a/src/tools/register-renderers.ts
 +++ b/src/tools/register-renderers.ts
-@@ -92,7 +92,7 @@ const scoutResultRenderer: EntryRenderer<ScoutToolDetails> = (
+@@ -94,7 +94,7 @@ const scoutResultRenderer: EntryRenderer<ScoutToolDetails> = (
    { expanded },
    theme
  ) => {
@@ -106,7 +106,7 @@ index 8af2fcf..bf3fc85 100644
    // SAFETY: appendScoutLifecycleEntry always stores scout details under this customType.
    renderScoutDetails(
      box,
-@@ -110,7 +110,7 @@ const turnGateResultRenderer: MessageRenderer<TurnGateResultDetails> = (
+@@ -112,7 +112,7 @@ const turnGateResultRenderer: MessageRenderer<TurnGateResultDetails> = (
    theme
  ) => {
    const { details } = message;
@@ -115,7 +115,7 @@ index 8af2fcf..bf3fc85 100644
    box.addChild(
      new Text(theme.fg("warning", theme.bold("◆ ADVISOR · TURN REVIEW")), 0, 0)
    );
-@@ -154,7 +154,7 @@ const loopResultRenderer: MessageRenderer<LoopResultDetails> = (
+@@ -156,7 +156,7 @@ const loopResultRenderer: MessageRenderer<LoopResultDetails> = (
    theme
  ) => {
    const { details } = message;
@@ -125,10 +125,10 @@ index 8af2fcf..bf3fc85 100644
      new Text(
        theme.fg(
 diff --git a/src/tools/render-advisor-result.ts b/src/tools/render-advisor-result.ts
-index 081ea4c..635d8e2 100644
+index 7e4f042..da718cb 100644
 --- a/src/tools/render-advisor-result.ts
 +++ b/src/tools/render-advisor-result.ts
-@@ -4,7 +4,7 @@ import type {
+@@ -3,7 +3,7 @@ import type {
    Theme,
    ToolRenderResultOptions,
  } from "@earendil-works/pi-coding-agent";
@@ -137,29 +137,28 @@ index 081ea4c..635d8e2 100644
  
  import { getAdvisorSettings } from "../config/state.ts";
  import { textFrom } from "../conversation.ts";
-@@ -276,7 +276,7 @@ export const renderAdvisorResult = (
-   const box =
-     context.lastComponent instanceof Box
+@@ -293,7 +293,7 @@ export const renderAdvisorResult = (
+     context.state.box ??
+     (context.lastComponent instanceof Box
        ? context.lastComponent
--      : new Box(1, 0, (text: string) => theme.bg("customMessageBg", text));
-+      : new Box(0, 0, (text: string) => theme.bg("customMessageBg", text));
+-      : new Box(1, 0, (text: string) => theme.bg("customMessageBg", text)));
++      : new Box(0, 0, (text: string) => theme.bg("customMessageBg", text)));
  
-   box.setBgFn((text) => theme.bg("customMessageBg", text));
-   box.clear();
-@@ -287,8 +287,6 @@ export const renderAdvisorResult = (
-     renderFinalAdvisorResult(box, result, expanded, theme, context);
+   context.state.box = box;
+ 
+@@ -307,7 +307,6 @@ export const renderAdvisorResult = (
    }
  
--  // Restores the bottom breathing room the removed vertical padding provided.
+   // Restores the bottom breathing room the removed vertical padding provided.
 -  box.addChild(new Spacer(1));
  
    return box;
  };
 diff --git a/src/tools/render-common.ts b/src/tools/render-common.ts
-index fa03e6a..8305cac 100644
+index e461f6d..c764e0c 100644
 --- a/src/tools/render-common.ts
 +++ b/src/tools/render-common.ts
-@@ -91,7 +91,7 @@ export const renderAdvisorCallBox = (
+@@ -102,7 +102,7 @@ export const renderAdvisorCallBox = (
    theme: Theme,
    followUp = false
  ) => {

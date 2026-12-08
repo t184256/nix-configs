@@ -1,14 +1,37 @@
 diff --git a/dist/index.js b/dist/index.js
-index 3cb1d8d..ce58b36 100644
+index 493b124..ba997d1 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -5532,9 +5532,6 @@ var resolveActivationModels = async (runtime, ctx, canContinue) => {
-   if (!(advisorAuth.ok && advisorAuth.apiKey)) {
-     return { error: `No API key for Advisor ${advisorRef}` };
+@@ -14823,11 +14823,6 @@ var resolveActivationModels = async (runtime, ctx, canContinue) => {
+       };
+     }
    }
 -  if (executor && !isMarkedSubagent() && !await runtime.setExecutorModel(executor)) {
--    return { error: `No API key for Executor ${executorRef}` };
+-    return {
+-      error: `${t("activation.noExecutorApiKey.prefix", "No API key for Executor")} ${executorRef}`
+-    };
 -  }
-   return {};
- };
- var restoreActivationRefsIfCurrent = (canContinue, restoreRefs) => {
+   return {
+     switchedExecutor: Boolean(executor) && !isMarkedSubagent()
+   };
+diff --git a/src/commands/activation.ts b/src/commands/activation.ts
+index 2d0ba79..395754e 100644
+--- a/src/commands/activation.ts
++++ b/src/commands/activation.ts
+@@ -85,16 +85,6 @@ const resolveActivationModels = async (
+     }
+   }
+ 
+-  if (
+-    executor &&
+-    !isMarkedSubagent() &&
+-    !(await runtime.setExecutorModel(executor))
+-  ) {
+-    return {
+-      error: `${t("activation.noExecutorApiKey.prefix", "No API key for Executor")} ${executorRef}`,
+-    };
+-  }
+-
+   return {
+     switchedExecutor: Boolean(executor) && !isMarkedSubagent(),
+   };

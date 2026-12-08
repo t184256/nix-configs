@@ -1,14 +1,16 @@
---- a/dist/index.js	2026-11-06 16:37:28.271505543 +0100
-+++ b/dist/index.js	2026-11-06 16:37:43.188339208 +0100
-@@ -93,6 +93,7 @@
- var advisorTrackedFileContentRef = false;
+diff --git a/dist/index.js b/dist/index.js
+index 493b124..9f36c99 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -100,6 +100,7 @@ var advisorTrackedFileContentRef = false;
+ var advisorTrackedFileHandoffRef = "advisor-named";
  var advisorScoutEnabledRef = false;
  var advisorScoutTimeoutMsRef = DEFAULT_SCOUT_TIMEOUT_MS;
 +var advisorScoutModelRef = "";
  var showUsageDetailsRef = true;
  var showUsageFooterRef = false;
  var setExecutorRef = (ref) => {
-@@ -260,6 +261,9 @@
+@@ -273,6 +274,9 @@ var setAdvisorScoutEnabledRef = (enabled) => {
  var setAdvisorScoutTimeoutMsRef = (value) => {
    advisorScoutTimeoutMsRef = value;
  };
@@ -18,7 +20,7 @@
  var setShowUsageDetailsRef = (enabled) => {
    showUsageDetailsRef = enabled;
  };
-@@ -788,6 +792,12 @@
+@@ -832,6 +836,12 @@ var CONFIG_SCHEMA = {
      type: "number",
      validate: isValidScoutTimeoutMs
    },
@@ -31,7 +33,7 @@
    advisorSessionSummary: {
      accepted: "true or false",
      current: () => advisorSessionSummaryRef,
-@@ -1050,6 +1060,7 @@
+@@ -1190,6 +1200,7 @@ var applyConfig = (config) => {
    applyOptionalConfig(config, "advisorLogFeedback", setAdvisorLogFeedbackRef);
    applyOptionalConfig(config, "advisorScoutEnabled", setAdvisorScoutEnabledRef);
    applyOptionalConfig(config, "advisorScoutTimeoutMs", setAdvisorScoutTimeoutMsRef);
@@ -39,7 +41,7 @@
    applyOptionalConfig(config, "showUsageDetails", setShowUsageDetailsRef);
    applyOptionalConfig(config, "showUsageFooter", setShowUsageFooterRef);
    applyOptionalConfig(config, "simpleMode", setSimpleModeRef);
-@@ -3830,7 +3841,7 @@
+@@ -13051,7 +13062,7 @@ var runAdvisorScout = async (ctx, manifest, parentSignal, onEvent, timeoutMs = a
        category,
        message,
        metrics: usage === undefined ? baseMetrics(manifest, startedAt) : { ...baseMetrics(manifest, startedAt), usage },
@@ -48,7 +50,7 @@
        ok: false
      };
      publish({ outcome, type: "fallback" });
-@@ -3841,9 +3852,10 @@
+@@ -13062,9 +13073,10 @@ var runAdvisorScout = async (ctx, manifest, parentSignal, onEvent, timeoutMs = a
    }
    const executorModel = effectiveExecutorRef(ctx);
    const executorEffort = effectiveExecutorEffort(ctx);
@@ -60,14 +62,144 @@
    } catch (error) {
      if (parentSignal?.aborted) {
        return cancelled();
-@@ -3854,8 +3866,8 @@
+@@ -13075,8 +13087,8 @@ var runAdvisorScout = async (ctx, manifest, parentSignal, onEvent, timeoutMs = a
    if (parentSignal?.aborted) {
      return cancelled();
    }
 -  publish({ model: executorModel, type: "call" });
--  const streamed = await streamScoutResponse(dependencies, resolved, executorModel, executorEffort, manifest, parentSignal, timeoutMs, publish);
+-  const streamed = await streamScoutResponse(dependencies, resolved, executorModel, executorEffort, currentSessionId(ctx), manifest, parentSignal, timeoutMs, publish);
 +  publish({ model: scoutModel, type: "call" });
-+  const streamed = await streamScoutResponse(dependencies, resolved, scoutModel, executorEffort, manifest, parentSignal, timeoutMs, publish);
++  const streamed = await streamScoutResponse(dependencies, resolved, scoutModel, executorEffort, currentSessionId(ctx), manifest, parentSignal, timeoutMs, publish);
    if (!streamed.ok) {
      if (parentSignal?.aborted) {
        return cancelled();
+diff --git a/src/config/defaults.ts b/src/config/defaults.ts
+index 47873f2..c498d1b 100644
+--- a/src/config/defaults.ts
++++ b/src/config/defaults.ts
+@@ -37,6 +37,7 @@ import {
+   setAdvisorRedactSecretsRef,
+   setAdvisorRef,
+   setAdvisorScoutEnabledRef,
++  setAdvisorScoutModelRef,
+   setAdvisorScoutTimeoutMsRef,
+   setAdvisorSessionSummaryRef,
+   setAdvisorToolPoliciesRef,
+@@ -223,6 +224,7 @@ export const applyConfig = (config: AdvisorConfig) => {
+     "advisorScoutTimeoutMs",
+     setAdvisorScoutTimeoutMsRef
+   );
++  applyOptionalConfig(config, "advisorScoutModel", setAdvisorScoutModelRef);
+   applyOptionalConfig(config, "showUsageDetails", setShowUsageDetailsRef);
+   applyOptionalConfig(config, "showUsageFooter", setShowUsageFooterRef);
+   applyOptionalConfig(config, "simpleMode", setSimpleModeRef);
+diff --git a/src/config/schema.ts b/src/config/schema.ts
+index 3f5893a..300a620 100644
+--- a/src/config/schema.ts
++++ b/src/config/schema.ts
+@@ -62,6 +62,7 @@ import {
+   advisorRef,
+   advisorScoutEnabledRef,
+   advisorScoutTimeoutMsRef,
++  advisorScoutModelRef,
+   advisorSessionSummaryRef,
+   advisorToolPoliciesRef,
+   advisorToolResultMaxBytesRef,
+@@ -375,6 +376,12 @@ export const CONFIG_SCHEMA = {
+     type: "number",
+     validate: isValidScoutTimeoutMs,
+   },
++  advisorScoutModel: {
++    accepted: "a provider/model string; empty keeps the executor model",
++    current: () => advisorScoutModelRef,
++    persisted: true,
++    type: "string",
++  },
+   advisorSessionSummary: {
+     accepted: "true or false",
+     current: () => advisorSessionSummaryRef,
+diff --git a/src/config/state.ts b/src/config/state.ts
+index fd6dd83..48e355c 100644
+--- a/src/config/state.ts
++++ b/src/config/state.ts
+@@ -92,6 +92,7 @@ export let advisorTrackedFileHandoffRef: TrackedFileHandoffMode =
+ 
+ export let advisorScoutEnabledRef = false;
+ export let advisorScoutTimeoutMsRef = DEFAULT_SCOUT_TIMEOUT_MS;
++export let advisorScoutModelRef = "";
+ export let showUsageDetailsRef = true;
+ export let showUsageFooterRef = false;
+ 
+@@ -333,6 +334,10 @@ export const setAdvisorScoutTimeoutMsRef = (value: number) => {
+   advisorScoutTimeoutMsRef = value;
+ };
+ 
++export const setAdvisorScoutModelRef = (value: string) => {
++  advisorScoutModelRef = value;
++};
++
+ export const setShowUsageDetailsRef = (enabled: boolean) => {
+   showUsageDetailsRef = enabled;
+ };
+diff --git a/src/config/types.ts b/src/config/types.ts
+index 2743300..a95c3e2 100644
+--- a/src/config/types.ts
++++ b/src/config/types.ts
+@@ -117,6 +117,7 @@ export interface AdvisorConfig {
+   advisorRedactSecrets?: boolean;
+   advisorScoutEnabled?: boolean;
+   advisorScoutTimeoutMs?: number;
++  advisorScoutModel?: string;
+   advisorSessionSummary?: boolean;
+   advisorToolPolicies?: AdvisorToolPolicies;
+   advisorToolResultMaxBytes?: number;
+diff --git a/src/scout.ts b/src/scout.ts
+index 6e709f8..1d94704 100644
+--- a/src/scout.ts
++++ b/src/scout.ts
+@@ -5,7 +5,7 @@ import {
+   effectiveExecutorEffort,
+   effectiveExecutorRef,
+ } from "./child-session.ts";
+-import { advisorScoutTimeoutMsRef } from "./config/state.ts";
++import { advisorScoutModelRef, advisorScoutTimeoutMsRef } from "./config/state.ts";
+ import { collectTextStream, resolveConfiguredModel } from "./model-stream.ts";
+ import type {
+   CollectedTextStream,
+@@ -271,7 +271,7 @@ export const runAdvisorScout = async (
+         usage === undefined
+           ? baseMetrics(manifest, startedAt)
+           : { ...baseMetrics(manifest, startedAt), usage },
+-      model: effectiveExecutorRef(ctx),
++      model: advisorScoutModelRef || effectiveExecutorRef(ctx),
+       ok: false as const,
+     };
+ 
+@@ -286,10 +286,11 @@ export const runAdvisorScout = async (
+ 
+   const executorModel = effectiveExecutorRef(ctx);
+   const executorEffort = effectiveExecutorEffort(ctx);
++  const scoutModel = advisorScoutModelRef || executorModel;
+   let resolved: ResolvedConfiguredModel;
+ 
+   try {
+-    resolved = await dependencies.resolve(ctx, executorModel, "Scout");
++    resolved = await dependencies.resolve(ctx, scoutModel, "Scout");
+   } catch (error) {
+     if (parentSignal?.aborted) {
+       return cancelled();
+@@ -304,12 +305,12 @@ export const runAdvisorScout = async (
+     return cancelled();
+   }
+ 
+-  publish({ model: executorModel, type: "call" });
++  publish({ model: scoutModel, type: "call" });
+ 
+   const streamed = await streamScoutResponse(
+     dependencies,
+     resolved,
+-    executorModel,
++    scoutModel,
+     executorEffort,
+     currentSessionId(ctx),
+     manifest,

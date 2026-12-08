@@ -1,37 +1,124 @@
 diff --git a/dist/index.js b/dist/index.js
-index ce58b36..f184e7f 100644
+index 493b124..81e2020 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -5668,32 +5668,6 @@ var registerCommandLifecycle = (runtime, activateAdvisor) => {
-       notify(ctx, `Advisor activation failed: ${message}`, "error");
+@@ -1372,28 +1372,7 @@ var saveConfig = (_ctx, options = {}) => {
+   return path;
+ };
+ var writeConfigAtomically = (path, contents, expectedIdentity) => {
+-  const mode = existsSync(path) ? statSync(path).mode % 512 : 384;
+-  const temporaryPath = `${path}.${process.pid}.${randomUUID()}.tmp`;
+-  let fileDescriptor;
+-  try {
+-    fileDescriptor = openSync(temporaryPath, "wx", mode);
+-    writeFileSync(fileDescriptor, contents, "utf-8");
+-    fsyncSync(fileDescriptor);
+-    closeSync(fileDescriptor);
+-    fileDescriptor = undefined;
+-    if (expectedIdentity !== undefined && configFileIdentity(path) !== expectedIdentity) {
+-      throw new Error("Advisor configuration changed during the update; retry so unrelated edits are preserved.");
+-    }
+-    renameSync(temporaryPath, path);
+-  } catch (error) {
+-    if (fileDescriptor !== undefined) {
+-      closeSync(fileDescriptor);
+-    }
+-    try {
+-      unlinkSync(temporaryPath);
+-    } catch {}
+-    throw error;
+-  }
++  // Read-only config mount (nix-managed jail): never write.
+ };
+ var saveGlobalOutcomeLogging = (enabled, expected, expectedKeys = ["advisorOutcomeLogging"]) => {
+   const path = join(getAgentDir(), "advisor.json");
+@@ -15393,7 +15372,7 @@ var appliedAdvisorConfigResult = (prepared, savedPath) => {
+     content: [
+       {
+         text: [
+-          `Saved Advisor settings to ${savedPath}.`,
++          `Config is read-only (nix-managed jail); settings are held in memory only: ${savedPath}`,
+           summarizeAdvisorConfigPatch(prepared.proposed, prepared.before, prepared.existing),
+           ...notices
+         ].join(`
+@@ -16761,7 +16740,7 @@ var registerModelCommands = (runtime) => {
+         clearSessionActivationOverrides(ctx, MODEL_SETTINGS);
+       }
+       runtime.updateSameModelNotice(ctx);
+-      ctx.ui.notify(`${t("notify.modelsSaved.prefix", "Saved Executor + Advisor configurations to")} ${path}`, "info");
++      ctx.ui.notify(`${t("notify.modelsSaved.prefix", "Config is read-only (nix-managed jail); not saved")} ${path}`, "info");
      }
    });
--  runtime.pi.on("model_select", (event, ctx) => {
--    if (!runtime.suppressModelSelectionSync) {
--      runtime.updateSameModelNotice(ctx, event.model);
+ };
+diff --git a/src/commands/configuration-tool-update.ts b/src/commands/configuration-tool-update.ts
+index 7dbb07e..30b9e77 100644
+--- a/src/commands/configuration-tool-update.ts
++++ b/src/commands/configuration-tool-update.ts
+@@ -127,7 +127,7 @@ const appliedAdvisorConfigResult = (
+     content: [
+       {
+         text: [
+-          `Saved Advisor settings to ${savedPath}.`,
++          `Config is read-only (nix-managed jail); settings are held in memory only: ${savedPath}`,
+           summarizeAdvisorConfigPatch(
+             prepared.proposed,
+             prepared.before,
+diff --git a/src/commands/model-commands.ts b/src/commands/model-commands.ts
+index 67c9f64..f599d48 100644
+--- a/src/commands/model-commands.ts
++++ b/src/commands/model-commands.ts
+@@ -84,7 +84,7 @@ export const registerModelCommands = (runtime: CommandRuntime) => {
+ 
+       runtime.updateSameModelNotice(ctx);
+       ctx.ui.notify(
+-        `${t("notify.modelsSaved.prefix", "Saved Executor + Advisor configurations to")} ${path}`,
++        `${t("notify.modelsSaved.prefix", "Config is read-only (nix-managed jail); not saved")} ${path}`,
+         "info"
+       );
+     },
+diff --git a/src/config/storage.ts b/src/config/storage.ts
+index 35282f1..5785585 100644
+--- a/src/config/storage.ts
++++ b/src/config/storage.ts
+@@ -367,40 +367,7 @@ const writeConfigAtomically = (
+   contents: string,
+   expectedIdentity?: string | null
+ ) => {
+-  const mode = existsSync(path) ? statSync(path).mode % 0o1000 : 0o600;
+-  const temporaryPath = `${path}.${process.pid}.${randomUUID()}.tmp`;
+-  let fileDescriptor: number | undefined;
+-
+-  try {
+-    fileDescriptor = openSync(temporaryPath, "wx", mode);
+-    writeFileSync(fileDescriptor, contents, "utf-8");
+-    fsyncSync(fileDescriptor);
+-    closeSync(fileDescriptor);
+-    fileDescriptor = undefined;
+-
+-    if (
+-      expectedIdentity !== undefined &&
+-      configFileIdentity(path) !== expectedIdentity
+-    ) {
+-      throw new Error(
+-        "Advisor configuration changed during the update; retry so unrelated edits are preserved."
+-      );
 -    }
--    if (event.source !== "set" || runtime.suppressModelSelectionSync || isMarkedSubagent()) {
--      return;
+-
+-    renameSync(temporaryPath, path);
+-  } catch (error) {
+-    if (fileDescriptor !== undefined) {
+-      closeSync(fileDescriptor);
 -    }
--    const selected = `${event.model.provider}/${event.model.id}`;
--    if (!getPersistedModelRefs().executor) {
--      return;
+-
+-    try {
+-      unlinkSync(temporaryPath);
+-    } catch {
+-      // The temporary file may not have been created.
 -    }
--    if (!runtime.flowEnabled()) {
--      runtime.pendingExecutorModelRef = selected;
--      return;
--    }
--    runtime.pendingExecutorModelRef = undefined;
--    if (selected === executorRef) {
--      return;
--    }
--    const persisted = getPersistedModelRefs();
--    setExecutorRef(selected);
--    saveConfig(ctx, {
--      persistAdvisor: Boolean(persisted.advisor),
--      persistExecutor: true
--    });
--  });
-   runtime.pi.on("session_shutdown", (_event, ctx) => {
-     if (ctx.hasUI) {
-       ctx.ui.setStatus("advisor-usage", undefined);
+-
+-    throw error;
+-  }
++  // Read-only config mount (nix-managed jail): never write.
+ };
+ 
+ export const removeConfigKeys = (keys: readonly string[]) => {

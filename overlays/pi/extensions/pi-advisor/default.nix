@@ -1,14 +1,14 @@
-# philipbrembeck/pi-advisor v0.14.4: automatic async secondary review
+# philipbrembeck/pi-advisor v0.18.1: automatic async secondary review
 final: prev: {
   pi-advisor = prev.stdenv.mkDerivation {
     pname = "pi-advisor";
-    version = "0.14.4";
+    version = "0.18.1";
 
     src = prev.fetchFromGitHub {
       owner = "philipbrembeck";
       repo = "pi-advisor";
-      rev = "v0.14.4";
-      sha256 = "sha256-0IMUnODkWUBvlwDaaGZfT+sYR9vNKFxLlKVd5pNqiHU=";
+      rev = "v0.18.1";
+      sha256 = "sha256-zU32hWDYbP1j5gFHMrHaeFtyT2ZqF1Ei/IZBJvpjrL8=";
     };
 
     patches = [
@@ -16,7 +16,7 @@ final: prev: {
       ./do-not-force-model.patch
       ./do-not-write-config.patch
       ./scout-model.patch
-      ./scout-min-chars.patch
+      ./scout-min-chars.patch  # depends on scout-model.patch
     ];
 
     # no runtime deps, no buildNpmPackage, install by copying
