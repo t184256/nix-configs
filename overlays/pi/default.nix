@@ -18,6 +18,8 @@ let
   localPatches = [
     ./9709-bandaid.patch
 
+    ./forced-prompt-keep-system-messages.patch
+
     ./rich-exec-suppress-upstream.patch
     ./rich-exec-exit-code.patch
     ./rich-exec-openai.patch

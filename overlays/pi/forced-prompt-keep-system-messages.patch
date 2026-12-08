@@ -1,0 +1,30 @@
+From d1dbefa3841e45a4fb2bab8bf0e13965dbc3bbaf Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Tue, 8 Dec 2026 21:23:36 +0100
+Subject: [PATCH] fix(coding-agent): keep mid-conversation system messages when
+ a prompt is forced
+
+---
+ packages/coding-agent/src/core/agent-session.ts | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/packages/coding-agent/src/core/agent-session.ts b/packages/coding-agent/src/core/agent-session.ts
+index 6a89c5b..eda372f 100644
+--- a/packages/coding-agent/src/core/agent-session.ts
++++ b/packages/coding-agent/src/core/agent-session.ts
+@@ -1895,7 +1895,11 @@ export class AgentSession {
+ 				...(current?.toolsAdded ? { toolsAdded: current.toolsAdded } : {}),
+ 				timestamp: current?.timestamp ?? Date.now(),
+ 			};
+-			return [head, ...transformed.filter((message) => message.role !== "system")];
++			// Replace only the leading system message; keep any other system
++			// messages (e.g. skill blocks added by context handlers) in place.
++			const headIndex = transformed.findIndex((message) => message.role === "system");
++			if (headIndex === -1) return [head, ...transformed];
++			return [...transformed.slice(0, headIndex), head, ...transformed.slice(headIndex + 1)];
+ 		};
+ 	}
+ 
+-- 
+2.56.0
+
