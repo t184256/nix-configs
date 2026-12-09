@@ -171,7 +171,6 @@ let
     quietStartup = true;
     extensions = [
       "extensions/llama-cpp-stats.ts"
-      "extensions/no-tail-pipe.ts"
       "extensions/jev-classifier.ts"
       "extensions/summarize-branch-on-batch.ts"
       "extensions/skills-as-tool-calls.ts"
@@ -186,9 +185,6 @@ let
 
   # pi-llama-cpp-stats: single .ts file, zero deps (from overlay)
   llamaCppStatsSrc = pkgs.pi-llama-cpp-stats;
-
-  # no-tail-pipe: single .ts file, zero deps (from overlay)
-  noTailPipeSrc = pkgs.no-tail-pipe;
 
   # jev-classifier: registers d1-3B as a Jev classifier model (from overlay)
   jevClassifierSrc = pkgs.jev-classifier;
@@ -539,7 +535,6 @@ let
     (ro-bind gitlabCiLocalEnv (noescape "~/.gitlab-ci-local/.env"))
     (ro-bind llamaCppStatsSrc
       (noescape "~/.pi/agent/extensions/llama-cpp-stats.ts"))
-    (ro-bind noTailPipeSrc (noescape "~/.pi/agent/extensions/no-tail-pipe.ts"))
     (ro-bind jevClassifierSrc
       (noescape "~/.pi/agent/extensions/jev-classifier.ts"))
     (ro-bind summarizeBranchOnBatchSrc
