@@ -104,7 +104,7 @@
     mbufo.url = "github:dardeaw/MBufo";
     mbufo.inputs.nixpkgs.follows = "nixpkgs";
 
-    paseo.url = "github:getpaseo/paseo/v0.18.2";
+    paseo.url = "github:getpaseo/paseo/v0.20.3";
     paseo.inputs.nixpkgs.follows = "nixpkgs";
 
     alacritty-autoresizing = {
