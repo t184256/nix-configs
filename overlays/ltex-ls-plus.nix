@@ -3,10 +3,10 @@ _: super:
 rec {
   ltex-ls-plus = super.stdenvNoCC.mkDerivation rec {
     pname = "ltex-ls-plus";
-    version = "18.7.0";
+    version = "19.0.0";
     src = super.fetchurl {
       url = "https://github.com/ltex-plus/ltex-ls-plus/releases/download/${version}/ltex-ls-plus-${version}.tar.gz";
-      sha256 = "sha256-z15a7ilSVw43QMB4YO8qQ8mS6GkxQkaZhdMrIYh6xlg=";
+      sha256 = "sha256-AnVafsUqEoffYFp8u0eaVWHvlqiQIOUbWh5sskFx1t4=";
     };
     nativeBuildInputs = [ super.makeBinaryWrapper ];
     installPhase = ''
@@ -22,7 +22,7 @@ rec {
   };
   ltex-ls = super.stdenvNoCC.mkDerivation {
     pname = "ltex-ls-actually-plus";
-    version = "18.7.0";
+    version = "19.0.0";
     phases = [ "installPhase" ];
     installPhase = ''
       mkdir -p $out/bin
