@@ -3,12 +3,12 @@ _: super:
 {
   alacritty = super.alacritty.overrideAttrs (_: rec {
     name = "alacritty-mod";
-    version = "0.16.1";
+    version = "0.17.0";
     src = super.fetchFromGitHub {
       owner = "t184256";
       repo = "alacritty";
       rev = "v${version}-mod";
-      sha256 = "sha256-UH8FD7Z15JhRlSwVlcaYz+fOayd5eWo0W3s4aDIH/CM=";
+      sha256 = "sha256-VFj6TTEH0L21TMF7UOvzNVY8iWlwBROdjqsjI6Kto98=";
     };
     cargoDeps = super.rustPlatform.importCargoLock {
       lockFile = ./Cargo.lock;
