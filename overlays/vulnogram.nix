@@ -6,8 +6,8 @@ let
   site = prev.fetchFromGitHub {
     owner = "Vulnogram";
     repo = "Vulnogram.github.io";
-    rev = "5053790432c60ee515b0742eaa0665a896a5dc5b";
-    hash = "sha256-936syxXdRO0mFZRtKARGidK4p+Yhu0YfFx3f2QqZcm0=";
+    rev = "4e5f8c8162e5f67029f40022431b266732691270";
+    hash = "sha256-/iUeoy/dulLquLmVhSFQ9zHrj9wYJ9t12r5yBM/ZCDg=";
   };
 
   ace = prev.fetchurl {
