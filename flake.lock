@@ -451,11 +451,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794302255,
-        "narHash": "sha256-0/Q1af3Kexyqgsi+GuOu+MFoR2QRzvbA389x6yH/Dyw=",
+        "lastModified": 1796776253,
+        "narHash": "sha256-PTgq14H8dYo0iL9uPG6fYjimgGlFGuJvUCs3ULKGnnk=",
         "owner": "t184256",
         "repo": "llm-commit-msg",
-        "rev": "11b953b5f0c84a9f1f7368d272ca56f59082b324",
+        "rev": "4fdff74cc597d14823e705f740d980ab166b01f0",
         "type": "github"
       },
       "original": {
