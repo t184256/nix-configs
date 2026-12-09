@@ -2,12 +2,12 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "xonsh-direnv";
-  version = "1.6.3";
+  version = "1.6.5";
   src = pkgs.fetchFromGitHub {
     owner = "74th";
     repo = "xonsh-direnv";
     rev = version;
-    sha256 = "sha256-97c2cuqG0EitDdCM40r2IFOlRMHlKC4cLemJrPcxsZo=";
+    sha256 = "sha256-huBJ7WknVCk+WgZaXHlL+Y1sqsn6TYqMP29/fsUPSyU=";
   };
   pyproject = true;
   build-system = [ python3Packages.setuptools ];
