@@ -20,4 +20,9 @@ _: prev:
     buildInputs = with prev; [ aws-lc zstd ];
     nativeCheckInputs = [ prev.git ];
   };
+
+  cwec-catalog = prev.fetchzip {
+    url = "https://cwe.mitre.org/data/xml/cwec_v5.0.xml.zip";
+    hash = "sha256-6Az1eyARLG/9saM521+GL1nspSkfNtHZ2dv7BEJw5dU=";
+  };
 }
