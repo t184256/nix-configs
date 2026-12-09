@@ -218,7 +218,7 @@ let
     ];
     contextMaxChars = 9007199254740991;  # ALL, for KV cache reuse
     alwaysOn = true;  # activate the flow on session start instead of /advisor
-    advisorSessionSummary = true;  # report Jev screening counts
+    #advisorSessionSummary = true;  # report Jev screening counts
     advisorEffort = "medium";  # high is ridiculously slow
     advisorGitContext = "full";
     #gateFailureMode = "warn-and-continue";  # let's see how deep contexts work
