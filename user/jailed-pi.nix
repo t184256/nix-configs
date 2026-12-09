@@ -169,40 +169,7 @@ let
       high = 16384;  # xhigh is mapped to high
     };
     quietStartup = true;
-    extensions = [
-      "extensions/llama-cpp-stats.ts"
-      "extensions/jev-classifier.ts"
-      "extensions/summarize-branch-on-batch.ts"
-      "extensions/skills-as-tool-calls.ts"
-    ];
-    packages = [
-      "npm:pi-web-access@0.48.0"
-      "npm:pi-advisor-flow@0.18.1"
-      "npm:pi-hot-compact@0.3.0"
-      "npm:pi-system-reminders@0.1.3"
-    ];
   };
-
-  # pi-llama-cpp-stats: single .ts file, zero deps (from overlay)
-  llamaCppStatsSrc = pkgs.pi-llama-cpp-stats;
-
-  # jev-classifier: registers d1-3B as a Jev classifier model (from overlay)
-  jevClassifierSrc = pkgs.jev-classifier;
-
-  # summarize-branch-on-batch: /tree branch summaries on litellm/batch
-  summarizeBranchOnBatchSrc = pkgs.summarize-branch-on-batch;
-
-  # skills-as-tool-calls: skill autoloads become synthetic load_skill exchanges
-  skillsAsToolCallsSrc = pkgs.skills-as-tool-calls;
-
-  # npm-based extensions, copied into a single node_modules tree (incl. deps)
-  piNpmNodeModules = pkgs.runCommand "pi-npm-node-modules" {} ''
-    mkdir $out
-    cp -r ${pkgs.pi-web-access}/lib/node_modules/* $out
-    cp -r ${pkgs.pi-advisor}/lib/node_modules/* $out
-    cp -r ${pkgs.pi-hot-compact}/lib/node_modules/* $out
-    cp -r ${pkgs.pi-system-reminders}/lib/node_modules/* $out
-  '';
 
   # pi-advisor: batch reviews interactive, mini and inkling-2-mini
   advisorJson = pkgs.writeText "advisor.json" (builtins.toJSON {
@@ -533,20 +500,13 @@ let
     (ro-bind agentsMd (noescape "~/.pi/agent/AGENTS.md"))
     (ro-bind actrc (noescape "~/.config/act/actrc"))
     (ro-bind gitlabCiLocalEnv (noescape "~/.gitlab-ci-local/.env"))
-    (ro-bind llamaCppStatsSrc
-      (noescape "~/.pi/agent/extensions/llama-cpp-stats.ts"))
-    (ro-bind jevClassifierSrc
-      (noescape "~/.pi/agent/extensions/jev-classifier.ts"))
-    (ro-bind summarizeBranchOnBatchSrc
-      (noescape "~/.pi/agent/extensions/summarize-branch-on-batch.ts"))
-    (ro-bind skillsAsToolCallsSrc
-      (noescape "~/.pi/agent/extensions/skills-as-tool-calls.ts"))
-    (ro-bind piNpmNodeModules (noescape "~/.pi/agent/npm/node_modules"))
   ];
 
+  # extensions ride in the wrapper's baked `-e` flags (see overlays/pi),
+  # no shipping or mounting of extension payloads into ~/.pi/agent
   jailedPi = jailedAgentsLib.makeJailedPi {
     name = "jailed-pi";
-    pkg = pkgs.pi-coding-agent;
+    pkg = pkgs.piExtended;
     env = {
       PI_SKIP_VERSION_CHECK = "1";
       XDG_RUNTIME_DIR = comb.noescape "\"/run/user/$(id -u)\"";
@@ -559,7 +519,7 @@ let
     enableGitWorktrees = true;  # bind the shared .git rw
     fwdEnv = [ "LLAMA_KEY" "JEV_API_KEY" ];  # wrapper always sets them
     extraPkgs = with pkgs; [
-      pi-coding-agent
+      piExtended
       gh xxd gnutar xz zstd cpio patch util-linux hostname procps
       podmanWrapper
       actWrapper
@@ -579,10 +539,11 @@ let
 in
 {
   imports = [ ./config/roles.nix ];
-  nixpkgs.overlays = lib.mkIf config.roles.slop ([
+  nixpkgs.overlays = lib.mkIf config.roles.slop [
+    # the pi overlay folds ./extensions itself, providing piExtended
     (import ../overlays/pi)
     (import ../overlays/podman-machine-image.nix)
-  ] ++ ((import ../.autoimport).asList ../overlays/pi/extensions));
+  ];
   home.packages = lib.mkIf config.roles.slop [ jailed-pi ];
   home.persistence."/mnt/persist" = lib.mkIf config.roles.slop {
     directories = [

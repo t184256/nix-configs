@@ -16,5 +16,6 @@ _: prev: {
     npmDepsHash = "sha256-9tBoO5q9qOTVSR0strd5GEEePj2kp8Qj2/MwrsMc4Vk=";
     npmFlags = [ "--legacy-peer-deps" ]; # pi-coding-agent is a runtime one
     dontNpmBuild = true;
+    passthru.piEntry = "lib/node_modules/pi-system-reminders";
   };
 }

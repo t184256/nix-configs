@@ -27,5 +27,7 @@ final: prev: {
       cp -r dist extensions package.json CHANGELOG.md LICENSE README.md \
         $out/lib/node_modules/pi-advisor-flow/
     '';
+    # install under its upstream npm name, not pname
+    passthru.piEntry = "lib/node_modules/pi-advisor-flow";
   };
 }

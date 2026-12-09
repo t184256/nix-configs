@@ -18,5 +18,6 @@ final: prev: {
       ./ten-results.patch  # depends on seven-queries.patch
     ];
     dontNpmBuild = true;
+    passthru.piEntry = "lib/node_modules/pi-web-access";
   };
 }

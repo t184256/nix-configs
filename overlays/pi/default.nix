@@ -1,4 +1,4 @@
-_: prev:
+final: prev:
 
 let
   newerVer = "1.8.0";
@@ -92,5 +92,58 @@ let
     then overrides-patches
     else (oa: (overrides-fresh oa) // (overrides-patches oa))
   );
+
+  # pi extensions: autoimport ./extensions as pkgs.pi-extensions.*.
+
+  extensionPackages = prev.lib.foldl'
+    (acc: ext: acc // (ext final prev))
+    { } ((import ../../.autoimport).asList ./extensions);
+
+  piExtensions = final.lib.mapAttrs'
+    (n: v: final.lib.nameValuePair (final.lib.removePrefix "pi-" n)
+      (if builtins.isPath v then final.copyPathToStore v else v))
+    extensionPackages;
+
+  # wrap pi with extensions baked in as repeated `-e` flags
+  # no ~/.pi/agent discovery needed
+  # npm members carry their package dir via passthru.piEntry
+  mkPiWithExtensions = { name, extensions ? [ ] }:
+    let
+      flagOf = e:
+        let
+          entry =
+            if builtins.isPath e || builtins.isString e || !(e ? piEntry)
+            then ""
+            else e.piEntry;
+        in
+        "-e ${toString e}" + (if entry == "" then "" else "/${entry}");
+    in
+    # bundler picking the right entry point
+    final.runCommand name {
+      pname = name;  # needed for arx / nix-bundle
+      meta.mainProgram = "pi";
+      nativeBuildInputs = [ final.makeWrapper ];
+    } ''
+      mkdir -p $out/bin
+      makeWrapper ${pi-coding-agent}/bin/pi $out/bin/pi \
+        --add-flags "${final.lib.concatStringsSep " "
+          (builtins.map flagOf extensions)}"
+    '';
 in
-{ inherit pi-coding-agent; }
+{
+  inherit pi-coding-agent;
+  pi-extensions = piExtensions;
+  piExtended = mkPiWithExtensions {
+    name = "pi-extended";
+    extensions = with piExtensions; [
+      llama-cpp-stats
+      jev-classifier
+      summarize-branch-on-batch
+      skills-as-tool-calls
+      web-access
+      advisor
+      hot-compact
+      system-reminders
+    ];
+  };
+} // extensionPackages

@@ -13,6 +13,7 @@ final: prev: {
     };
 
     dontBuild = true;
+    passthru.piEntry = "lib/node_modules/${finalAttrs.pname}";
     installPhase = ''
       runHook preInstall
       mkdir -p $out/lib/node_modules/${finalAttrs.pname}
