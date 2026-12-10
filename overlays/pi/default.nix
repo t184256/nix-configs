@@ -137,7 +137,6 @@ in
     name = "pi-extended";
     extensions = with piExtensions; [
       llama-cpp-stats
-      jev-classifier
       summarize-branch-on-batch
       skills-as-tool-calls
       web-access

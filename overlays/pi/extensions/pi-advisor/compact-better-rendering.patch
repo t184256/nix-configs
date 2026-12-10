@@ -1,0 +1,278 @@
+diff --git a/README.md b/README.md
+index 8d7f232..8e7105a 100644
+--- a/README.md
++++ b/README.md
+@@ -305,7 +305,7 @@ cancel. Changes persist to the global config.
+ 
+ `input` only counts **real** user input (typed or RPC). pi also fires the
+ `input` event for messages injected by extensions — including this
+-extension's own `<advisory>` deliveries — and those are deliberately ignored,
++extension's own advisory deliveries — and those are deliberately ignored,
+ otherwise the advisor would review its own advice or re-arm `mid_pause` after
+ every delivery (a self-triggering review loop).
+ 
+@@ -411,7 +411,7 @@ user prompt + completed main-agent turn
+           silence or one note
+                  │
+                  ▼
+-      pi.sendMessage(<advisory>)
++      pi.sendMessage([advisor nit …])
+ ```
+ 
+ Implementation overview:
+diff --git a/__tests__/config.test.ts b/__tests__/config.test.ts
+index 16c7106..ef1b78e 100644
+--- a/__tests__/config.test.ts
++++ b/__tests__/config.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * Unit tests for config + <advisory> framing (src/index.ts).
++ * Unit tests for config + advisory framing (src/index.ts).
+  */
+ 
+ import { describe, expect, it } from "vitest";
+@@ -18,7 +18,6 @@ import {
+ 	DEFAULT_MID_PAUSE_MS,
+ 	MIN_MID_PAUSE_MS,
+ 	MAX_MID_PAUSE_MS,
+-	escapeXmlText,
+ 	MAX_CONTEXT_CHARS,
+ 	MIN_CONTEXT_CHARS,
+ 	RECOMMENDED_CONTEXT_CHARS,
+@@ -159,33 +158,34 @@ describe("isInterruptingSeverity", () => {
+ });
+ 
+ describe("formatAdvisorBatchContent", () => {
+-	it("renders one <advisory> per note with severity + guidance framing", () => {
++	it("renders a compact bracketed header with severity and the same-line note", () => {
+ 		const out = formatAdvisorBatchContent([{ note: "watch the queue", severity: "concern" }]);
+-		expect(out).toContain('<advisory severity="concern"');
+-		expect(out).toContain('guidance="weigh, don\'t blindly obey"');
+-		expect(out).toContain("watch the queue");
++		expect(out).toBe("[advisor concern] watch the queue");
+ 	});
+ 
+-	it("omits the severity attribute for a plain nit", () => {
++	it("defaults severity to nit and renders rounds/trigger", () => {
++		const out = formatAdvisorBatchContent([{ note: "tiny nit" }], { rounds: 1, trigger: "turn_end" });
++		expect(out).toBe("[advisor nit rounds=1 trigger=turn_end] tiny nit");
++	});
++
++	it("omits rounds/trigger when not supplied", () => {
+ 		const out = formatAdvisorBatchContent([{ note: "tiny nit" }]);
+-		expect(out).toContain("<advisory ");
+-		expect(out).not.toContain("severity=");
++		expect(out).toBe("[advisor nit] tiny nit");
+ 	});
+ 
+-	it("XML-escapes note bodies so they can't break the wrapper", () => {
+-		const out = formatAdvisorBatchContent([{ note: "use <script> & don't break out </advisory>" }]);
+-		// The raw closing tag must not appear unescaped inside the body.
+-		expect(out).not.toContain("script>");
+-		expect(out).toContain("&lt;");
+-		expect(out).toContain("&amp;");
+-		// There must be exactly one real closing </advisory> (the wrapper's).
+-		expect(out.split("</advisory>").length - 1).toBe(1);
++	it("omits guidance unless it is supplied (the fixed constant is never rendered)", () => {
++		const withGuidance = formatAdvisorBatchContent([{ note: "x" }], { guidance: "weigh the tradeoff" });
++		expect(withGuidance).toContain('guidance="weigh the tradeoff"');
++		const without = formatAdvisorBatchContent([{ note: "x" }]);
++		expect(without).not.toContain("guidance=");
+ 	});
+-});
+ 
+-describe("escapeXmlText", () => {
+-	it("escapes the three significant chars", () => {
+-		expect(escapeXmlText("a<b>&c")).toBe("a&lt;b&gt;&amp;c");
++	it("emits one header per note", () => {
++		const out = formatAdvisorBatchContent([
++			{ note: "first", severity: "nit" },
++			{ note: "second", severity: "concern" },
++		]);
++		expect(out.split("\n")).toEqual(["[advisor nit] first", "[advisor concern] second"]);
+ 	});
+ });
+ 
+diff --git a/__tests__/runtime.test.ts b/__tests__/runtime.test.ts
+index 4fc8955..e42e6e4 100644
+--- a/__tests__/runtime.test.ts
++++ b/__tests__/runtime.test.ts
+@@ -870,7 +870,7 @@ describe("AdvisorRuntime — selectable triggers", () => {
+ 		expect(calls.length).toBe(1);
+ 		expect(sendAdvice).toHaveBeenCalledTimes(1);
+ 		// Loop-break: settled delivery MUST pass forceNonTriggering:true.
+-		expect(sendAdvice.mock.calls[0][2]).toEqual({ forceNonTriggering: true });
++		expect(sendAdvice.mock.calls[0][2]).toEqual({ forceNonTriggering: true, rounds: 1, trigger: "agent_settled" });
+ 	});
+ 
+ 	it("agent_settled loop regression: a settled review never re-triggers a recursive chain", async () => {
+diff --git a/advisor.ts b/advisor.ts
+index 2a9b26f..023acea 100644
+--- a/advisor.ts
++++ b/advisor.ts
+@@ -16,9 +16,9 @@
+  *   (read/grep/find) and surfaces one note via the `advise` tool.
+  * - `nit` lands as a non-interrupting note at the next step boundary;
+  *   `concern`/`blocker` interrupt (resume an idle agent immediately).
+- * - Advice is delivered as `<advisory severity=... guidance="weigh, don't
+- *   blindly obey">` custom messages, filtered out of the advisor's own review
+- *   window so it never recursively reviews its own advice.
++ * - Advice is delivered as compact `[advisor nit rounds=… trigger=…]` custom messages,
++ *   filtered out of the advisor's own review window so it never recursively
++ *   reviews its own advice.
+  *
+  * Install: `pi install https://github.com/hazrid93/pi-advisor` then `/reload`.
+  */
+@@ -422,7 +422,7 @@ async function handleAdvisorCommand(
+ 				"Global config: ~/.pi/agent/extensions/pi-advisor.json",
+ 				`Project guidance: ${getProjectInstructionsPath(ctx.cwd)}`,
+ 				`Global guidance: ${getGlobalInstructionsPath()}`,
+-				"Advice is delivered as <advisory severity=...> notes: nit (non-interrupting when",
++				"Advice is delivered as compact [advisor ...] notes: nit (non-interrupting when",
+ 				"interrupting is off), concern/blocker (always interrupting).",
+ 			].join("\n"),
+ 			"info",
+diff --git a/src/index.ts b/src/index.ts
+index 3565b4e..9b6bc88 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -42,7 +42,7 @@ export interface AdvisorNote {
+ 	severity?: AdvisorSeverity;
+ }
+ 
+-/** Details payload on the `<advisory>` custom message rendered into the transcript. */
++/** Details payload on the `[advisor ...]` custom message rendered into the transcript. */
+ export interface AdvisorMessageDetails {
+ 	notes: AdvisorNote[];
+ 	/** The advisor model ref that produced this batch, for /advisor status. */
+@@ -77,12 +77,6 @@ export function formatRecentAdvicePreamble(notes: readonly AdvisorNote[]): strin
+ 	return `<recent_advice already_given do_not_repeat>\n${lines.join("\n")}\n</recent_advice>`;
+ }
+ 
+-/** Behavioral framing carried as a tag attribute so the agent-facing output
+- *  stays a clean `<advisory>` block. The primary agent's system prompt never
+- *  mentions advisories, so this is its only cue for how to treat them. Ported
+- *  verbatim from oh-my-pi's AdviseTool. */
+-const ADVISOR_GUIDANCE = "weigh, don't blindly obey";
+-
+ /** Whether advice at this severity should be delivered as an interrupting steer
+  *  (concern/blocker) rather than a non-interrupting note that lands at the next
+  *  step boundary (nit). Mirrors oh-my-pi's `isInterruptingSeverity`. */
+@@ -90,29 +84,28 @@ export function isInterruptingSeverity(severity: AdvisorSeverity | undefined): b
+ 	return severity === "concern" || severity === "blocker";
+ }
+ 
+-/** Escape text for safe inclusion inside an XML-style wrapper. The advisor
+- *  notes are user-model output and may contain `<`, `>`, `&`; without escaping
+- *  a note could break out of the `<advisory>` wrapper or read as instructions. */
+-export function escapeXmlText(text: string): string {
+-	return text
+-		.replace(/&/g, "&amp;")
+-		.replace(/</g, "&lt;")
+-		.replace(/>/g, "&gt;");
+-}
+-
+-/** Render a batch of advisor notes as the agent-facing message body: one
+- *  `<advisory>` element per note, severity as an attribute. Shared by the
+- *  interrupting and non-interrupting delivery paths so both build byte-identical
+- *  content. Ported from oh-my-pi's `formatAdvisorBatchContent`. */
+-export function formatAdvisorBatchContent(notes: readonly AdvisorNote[]): string {
++/** Render a batch of advisor notes as the agent-facing message body: a
++ *  bracketed `[advisor <severity> [rounds=N] [trigger=T]]` header per note, on
++ *  the same line as the note body. Shared by the interrupting and
++ *  non-interrupting delivery paths so both build byte-identical content.
++ *  Guidance is rendered only when supplied — the fixed constant guidance
++ *  carries no per-note information, so the delivery path never supplies it. */
++export function formatAdvisorBatchContent(
++	notes: readonly AdvisorNote[],
++	opts?: { rounds?: number; trigger?: string; guidance?: string },
++): string {
+ 	return notes
+ 		.map((n) => {
+-			const severity = n.severity ? ` severity="${n.severity}"` : "";
+-			return `<advisory${severity} guidance="${ADVISOR_GUIDANCE}">\n${escapeXmlText(n.note)}\n</advisory>`;
++			const attrs: string[] = [n.severity ?? "nit"];
++			if (opts?.rounds != null) attrs.push(`rounds=${opts.rounds}`);
++			if (opts?.trigger) attrs.push(`trigger=${opts.trigger}`);
++			if (opts?.guidance) attrs.push(`guidance="${opts.guidance}"`);
++			return `[advisor ${attrs.join(" ")}] ${n.note}`;
+ 		})
+ 		.join("\n");
+ }
+ 
++
+ /** Selectable review trigger points. The advisor captures every finalized
+  *  turn into its rolling buffer regardless of which triggers are enabled
+  *  (capture is decoupled from scheduling); only the enabled triggers actually
+diff --git a/src/runtime.ts b/src/runtime.ts
+index 1ac8d98..176dc15 100644
+--- a/src/runtime.ts
++++ b/src/runtime.ts
+@@ -61,8 +61,14 @@ export interface AdvisorRuntimeHost {
+ 	/** Deliver one advisor note batch into the primary session.
+ 	 *  `forceNonTriggering` (set for `agent_settled`-triggered reviews) suppresses
+ 	 *  `triggerTurn` regardless of severity, so a settled review can never start
+-	 *  another agent run and re-trigger `agent_settled` (review→advice→run loop). */
+-	sendAdvice(notes: AdvisorNote[], model: string, opts?: { forceNonTriggering?: boolean }): Promise<void>;
++	 *  another agent run and re-trigger `agent_settled` (review→advice→run loop).
++	 *  `rounds` and `trigger` feed the advisory header. For notes with no
++	 *  review outcome (failed/skipped), both are omitted. */
++	sendAdvice(
++		notes: AdvisorNote[],
++		model: string,
++		opts?: { forceNonTriggering?: boolean; rounds?: number; trigger?: AdvisorTrigger },
++	): Promise<void>;
+ }
+ 
+ /** Context the runtime needs to resolve the advisor model/auth and run a
+@@ -91,7 +97,7 @@ export interface ReviewCtx {
+ 
+ /** Options for {@link AdvisorRuntime.requestReview}. */
+ interface RequestOpts {
+-	/** Which trigger scheduled this review (for future telemetry/debug). */
++	/** Which trigger scheduled this review (rendered in the advisory header). */
+ 	source?: AdvisorTrigger;
+ 	/** Extra text appended to the snapshot (e.g. the just-completed tool for
+ 	 *  `tool_result`, or the new prompt for `input`). */
+@@ -130,6 +136,8 @@ interface PendingTurn {
+ 	gen: number;
+ 	/** Set for `agent_settled` reviews so delivery omits `triggerTurn`. */
+ 	forceNonTriggering?: boolean;
++	/** Which trigger scheduled this review (rendered in the advisory header). */
++	trigger?: AdvisorTrigger;
+ 	/** Completion over pi's model registry (frozen at queue time). */
+ 	complete?: AdvisorComplete;
+ }
+@@ -565,6 +573,7 @@ export class AdvisorRuntime {
+ 			signal: this.#adoptSignal(ctx.signal),
+ 			gen: myGen,
+ 			forceNonTriggering: opts.forceNonTriggering,
++			trigger: opts.source,
+ 			complete: ctx.modelRegistry.streamSimple
+ 				? completeViaRegistry(ctx.modelRegistry as StreamSimpleRegistry)
+ 				: undefined,
+@@ -718,7 +727,11 @@ export class AdvisorRuntime {
+ 						await this.host.sendAdvice(
+ 							[note],
+ 							this.#lastAdvisorModel ?? this.config.advisorModel ?? "",
+-							{ forceNonTriggering: batch.forceNonTriggering },
++							{
++								forceNonTriggering: batch.forceNonTriggering,
++								rounds: result.rounds,
++								trigger: batch.trigger,
++							},
+ 						);
+ 					}
+ 				}
+@@ -904,7 +917,10 @@ export function makeHost(
+ ): Pick<AdvisorRuntimeHost, "sendAdvice"> {
+ 	return {
+ 		sendAdvice: async (notes, model, opts) => {
+-			const content = formatAdvisorBatchContent(notes);
++			const content = formatAdvisorBatchContent(notes, {
++				rounds: opts?.rounds,
++				trigger: opts?.trigger,
++			});
+ 			const details: AdvisorMessageDetails = { notes, model };
+ 			// `forceNonTriggering` (agent_settled reviews) suppresses triggerTurn
+ 			// regardless of severity, breaking the review→advice→run→settled loop.

@@ -1,0 +1,13 @@
+diff --git a/src/index.ts b/src/index.ts
+index 3565b4e..dcfe6a2 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -230,7 +230,7 @@ export interface AdvisorConfig {
+ export const RECOMMENDED_CONTEXT_CHARS = 24_000;
+ /** Bounds accepted by config and `/advisor context`. */
+ export const MIN_CONTEXT_CHARS = 512;
+-export const MAX_CONTEXT_CHARS = 200_000;
++export const MAX_CONTEXT_CHARS = 1_000_000;
+ 
+ /** Parse a user-facing context size such as `24000`, `24k`, or `default`. */
+ export function parseAdvisorContextSize(value: string): number | null {

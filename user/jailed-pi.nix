@@ -171,32 +171,26 @@ let
     quietStartup = true;
   };
 
-  # pi-advisor: batch reviews interactive, mini and inkling-2-mini
-  advisorJson = pkgs.writeText "advisor.json" (builtins.toJSON {
-    executor = "litellm/interactive";
-    advisor = "litellm/batch";
-    advisorModelWhitelist = [
-      "litellm/interactive" "plum/inkling-2-mini"
-      "litellm/mini" "plum-mini/mini"
-    ];
-    contextMaxChars = 9007199254740991;  # ALL, for KV cache reuse
-    alwaysOn = true;  # activate the flow on session start instead of /advisor
-    #advisorSessionSummary = true;  # report Jev screening counts
-    advisorEffort = "medium";  # high is ridiculously slow
-    advisorGitContext = "full";
-    #gateFailureMode = "warn-and-continue";  # let's see how deep contexts work
-    advisorJevFilterEnabled = true;
-    advisorJevClassifier = "classifier/d1-3B";  # System One via nginx /v1/systemone
-    advisorJevTimeoutMs = 10000;
-    advisorJevTurnGateEveryTurns = 10;  # consider consulting every 10 turns
-    advisorJevTurnGateNoulThreshold = 0.7;  # default is 0.8
-    # advisorScoutEnabled = true;
-    # advisorScoutModel = "litellm/mini-nothink";
-    # 64KB manifest worst case: ~27s prefill @ ~590 t/s + ~30-40s decode;
-    # advisorScoutTimeoutMs = 120000;
-    # ~32k tokens at the measured 3.22 chars/token
-    # below this the un-curated conversation is faster
-    # advisorScoutMinConversationChars = 100500;
+  # pi-advisor: batch reviews interactive, only when interactive is active
+  # (gated via overlays/pi/extensions/pi-advisor/interactive-only.patch).
+  # Aggressive steering: every tool completion, turn end, quiet-period
+  # debounce and full settle. Config is nix-managed and read-only inside the
+  # jail; the extension is patched to never write it.
+  piAdvisorJson = pkgs.writeText "pi-advisor.json" (builtins.toJSON {
+    enabled = true;
+    advisorModel = "litellm/batch";
+    thinking = true;
+    thinkingLevel = "medium";  # mirrors the old advisorEffort = "medium"
+    contextChars = 1000000;  # effectively never trims: ~250k tokens at ~4 chars/token — above any
+    # single-compaction-cycle accumulation (compaction resets the history anyway).
+    interrupting = true;  # ALL advice interrupts, incl. nits
+    turnInterval = 1;  # a review per turn
+    syncLag = 0;  # never wait: fully background fire-and-forget
+    triggers = [ "turn_end" "tool_result" "mid_pause" "agent_settled" ];
+    # no cacheRetention: the litellm/batch provider does not declare supportsLongCacheRetention,
+    # promptCacheKeyMode or sendSessionAffinityHeaders, so no retention hint is ever
+    # emitted to the self-hosted mbufo server. Cache reuse happens server-side
+    # (mbufo prefix cache), regardless of the extension-level knob.
   });
 
   # pi-hot-compact: the raw session log stays authoritative, the model sees a
@@ -493,7 +487,7 @@ let
   ++ map defer [
     (ro-bind modelsJson (noescape "~/.pi/agent/models.json"))
     (ro-bind settingsJson (noescape "~/.pi/agent/settings.json"))
-    (ro-bind advisorJson (noescape "~/.pi/agent/advisor.json"))
+    (ro-bind piAdvisorJson (noescape "~/.pi/agent/extensions/pi-advisor.json"))
     (ro-bind hotCompactJson (noescape "~/.pi/agent/hot-compact.json"))
     (ro-bind webSearchJson (noescape "~/.pi/web-search.json"))
     (ro-bind keybindingsJson (noescape "~/.pi/agent/keybindings.json"))
@@ -518,7 +512,7 @@ let
     };
     enableNix = true;
     enableGitWorktrees = true;  # bind the shared .git rw
-    fwdEnv = [ "LLAMA_KEY" "JEV_API_KEY" ];  # wrapper always sets them
+    fwdEnv = [ "LLAMA_KEY" ];  # wrapper always sets it
     extraPkgs = with pkgs; [
       piExtended
       gh xxd gnutar xz zstd cpio patch util-linux hostname procps
@@ -534,7 +528,6 @@ let
   jailed-pi = pkgs.writeShellScriptBin "jailed-pi" ''
     set -Eeuo pipefail; shopt -s inherit_errexit
     export LLAMA_KEY=$(cat /mnt/secrets/llm)
-    export JEV_API_KEY="$LLAMA_KEY"
     exec ${jailedPi}/bin/jailed-pi "$@"
   '';
 

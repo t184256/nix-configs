@@ -1,0 +1,74 @@
+diff --git a/advisor.ts b/advisor.ts
+index 2a9b26f..2a9e244 100644
+--- a/advisor.ts
++++ b/advisor.ts
+@@ -68,6 +68,15 @@ import {
+ 	hasGlobalInstructions,
+ } from "./src/global-instructions.js";
+ 
++/** Custom nix-managed gate: only run the advisor when the main model is the
++ *  interactive one. The batch model is reserved for offline/batch use. */
++const INTERACTIVE_MODEL_REF = "litellm/interactive";
++function isInteractiveModel(ctx: ExtensionContext): boolean {
++	const m = ctx.model;
++	if (!m) return true; // no model context: keep stock behavior
++	return `${m.provider}/${m.id}` === INTERACTIVE_MODEL_REF;
++}
++
+ let config: AdvisorConfig = readConfig();
+ let runtime: AdvisorRuntime | null = null;
+ 
+@@ -130,7 +139,7 @@ export default function (pi: ExtensionAPI) {
+ 	});
+ 
+ 	pi.on("turn_end", async (event, ctx) => {
+-		if (!config.enabled || !config.advisorModel) return;
++		if (!config.enabled || !config.advisorModel || !isInteractiveModel(ctx)) return;
+ 		const rt = ensureRuntime(pi);
+ 		void rt.onTurnEnd(event.message, event.toolResults, ctx.sessionManager.getBranch(), {
+ 			signal: ctx.signal,
+@@ -146,7 +155,7 @@ export default function (pi: ExtensionAPI) {
+ 	// based on the enabled trigger set + latest-wins coalescing. turn_end above
+ 	// ALWAYS captures the finalized turn; these only add EXTRA review points.
+ 	pi.on("tool_execution_end", async (event, ctx) => {
+-		if (!config.enabled || !config.advisorModel) return;
++		if (!config.enabled || !config.advisorModel || !isInteractiveModel(ctx)) return;
+ 		const rt = ensureRuntime(pi);
+ 		void rt.onToolExecutionEnd(
+ 			{ toolCallId: event.toolCallId, toolName: event.toolName, result: event.result, isError: event.isError },
+@@ -161,7 +170,7 @@ export default function (pi: ExtensionAPI) {
+ 	});
+ 
+ 	pi.on("agent_settled", async (_event, ctx) => {
+-		if (!config.enabled || !config.advisorModel) return;
++		if (!config.enabled || !config.advisorModel || !isInteractiveModel(ctx)) return;
+ 		const rt = ensureRuntime(pi);
+ 		void rt.onAgentSettled({
+ 			signal: ctx.signal,
+@@ -177,7 +186,7 @@ export default function (pi: ExtensionAPI) {
+ 	// The prompt-review runs fire-and-forget so a slow advisor can't block the
+ 	// agent start; its advice lands as a steer once ready.
+ 	pi.on("input", async (event, ctx) => {
+-		if (!config.enabled || !config.advisorModel) return { action: "continue" as const };
++		if (!config.enabled || !config.advisorModel || !isInteractiveModel(ctx)) return { action: "continue" as const };
+ 		const rt = ensureRuntime(pi);
+ 		void rt.onInput(event.text, {
+ 			signal: ctx.signal,
+@@ -192,7 +201,7 @@ export default function (pi: ExtensionAPI) {
+ 	// message_update keeps the mid_pause debounce alive; never schedules directly.
+ 	// High-frequency (fires per token), so bail early when mid_pause is disabled.
+ 	pi.on("message_update", async (_event, ctx) => {
+-		if (!config.enabled || !config.advisorModel) return;
++		if (!config.enabled || !config.advisorModel || !isInteractiveModel(ctx)) return;
+ 		if (!config.triggers.includes("mid_pause")) return;
+ 		const rt = ensureRuntime(pi);
+ 		rt.onMessageUpdate({
+@@ -214,7 +223,7 @@ export default function (pi: ExtensionAPI) {
+ 	// in the background (today's behavior). Sits between turns, so in-progress
+ 	// tool calls in the prior turn were never interrupted.
+ 	pi.on("turn_start", async (_event, ctx) => {
+-		if (!config.enabled || !config.advisorModel) return;
++		if (!config.enabled || !config.advisorModel || !isInteractiveModel(ctx)) return;
+ 		if (config.syncLag <= 0) return;
+ 		const rt = ensureRuntime(pi);
+ 		await rt.waitForCatchUp(config.syncLag, ctx.signal);
