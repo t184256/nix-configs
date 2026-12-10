@@ -500,6 +500,7 @@ let
     (ro-bind agentsMd (noescape "~/.pi/agent/AGENTS.md"))
     (ro-bind actrc (noescape "~/.config/act/actrc"))
     (ro-bind gitlabCiLocalEnv (noescape "~/.gitlab-ci-local/.env"))
+    (ro-bind (noescape "~/.config/draftcve") (noescape "~/.config/draftcve"))
   ];
 
   # extensions ride in the wrapper's baked `-e` flags (see overlays/pi),
@@ -525,6 +526,7 @@ let
       actWrapper
       nps
       nix-search-tv
+      draftcve
     ];
     baseJailOptions = jailedAgentsLib.commonJailOptions ++ extraJailOpts;
   };
