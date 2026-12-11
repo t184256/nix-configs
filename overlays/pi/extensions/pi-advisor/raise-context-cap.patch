@@ -1,5 +1,18 @@
+diff --git a/__tests__/config.test.ts b/__tests__/config.test.ts
+index 16c7106..0e11439 100644
+--- a/__tests__/config.test.ts
++++ b/__tests__/config.test.ts
+@@ -113,7 +113,7 @@ describe("advisor context size", () => {
+ 
+ 	it("clamps directly edited config values to safe bounds", () => {
+ 		expect(normalizeConfig({ contextChars: 1 }).contextChars).toBe(MIN_CONTEXT_CHARS);
+-		expect(normalizeConfig({ contextChars: 999_999 }).contextChars).toBe(MAX_CONTEXT_CHARS);
++		expect(normalizeConfig({ contextChars: 20_000_000 }).contextChars).toBe(MAX_CONTEXT_CHARS);
+ 		expect(normalizeConfig({ contextChars: 50_000.9 }).contextChars).toBe(50_000);
+ 	});
+ });
 diff --git a/src/index.ts b/src/index.ts
-index 3565b4e..dcfe6a2 100644
+index 3565b4e..ee27610 100644
 --- a/src/index.ts
 +++ b/src/index.ts
 @@ -230,7 +230,7 @@ export interface AdvisorConfig {
@@ -7,7 +20,7 @@ index 3565b4e..dcfe6a2 100644
  /** Bounds accepted by config and `/advisor context`. */
  export const MIN_CONTEXT_CHARS = 512;
 -export const MAX_CONTEXT_CHARS = 200_000;
-+export const MAX_CONTEXT_CHARS = 1_000_000;
++export const MAX_CONTEXT_CHARS = 10_000_000;
  
  /** Parse a user-facing context size such as `24000`, `24k`, or `default`. */
  export function parseAdvisorContextSize(value: string): number | null {

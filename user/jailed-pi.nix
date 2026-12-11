@@ -174,23 +174,18 @@ let
   # pi-advisor: batch reviews interactive, only when interactive is active
   # (gated via overlays/pi/extensions/pi-advisor/interactive-only.patch).
   # Aggressive steering: every tool completion, turn end, quiet-period
-  # debounce and full settle. Config is nix-managed and read-only inside the
-  # jail; the extension is patched to never write it.
+  # debounce and full settle.
   piAdvisorJson = pkgs.writeText "pi-advisor.json" (builtins.toJSON {
     enabled = true;
     advisorModel = "litellm/batch";
     thinking = true;
-    thinkingLevel = "medium";  # mirrors the old advisorEffort = "medium"
-    contextChars = 1000000;  # effectively never trims: ~250k tokens at ~4 chars/token — above any
-    # single-compaction-cycle accumulation (compaction resets the history anyway).
+    thinkingLevel = "medium";
+    contextChars = 10 * 1000 * 1000;  # effectively infinity, compaction trims
     interrupting = true;  # ALL advice interrupts, incl. nits
     turnInterval = 1;  # a review per turn
-    syncLag = 0;  # never wait: fully background fire-and-forget
+    #syncLag = 0;  # never wait: fully background fire-and-forget
+    syncLag = 20;  # let's try something really high
     triggers = [ "turn_end" "tool_result" "mid_pause" "agent_settled" ];
-    # no cacheRetention: the litellm/batch provider does not declare supportsLongCacheRetention,
-    # promptCacheKeyMode or sendSessionAffinityHeaders, so no retention hint is ever
-    # emitted to the self-hosted mbufo server. Cache reuse happens server-side
-    # (mbufo prefix cache), regardless of the extension-level knob.
   });
 
   # pi-hot-compact: the raw session log stays authoritative, the model sees a
