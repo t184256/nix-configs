@@ -82,33 +82,29 @@ in
         "/var/lib/qengine/cache:/root/.cache/qengine"  # tune table + stats
       ];
       environment = {
+        # Baseline shape follows the club-3090 QEngine slug for this model
+        # (models/inkling-2-mini/qengine/compose/single/nvfp4-mxfp8/dspark.yml):
+        # QE_MODEL plus the device list, every other knob left at its default.
         QE_MODEL = "/app/models/inkling";
-        QE_DEVICES = "0,1";  # two 3090s, P2P over NVLink
+        QE_DEVICES = "0,1";  # P2P over NVLink (their slug is single-card)
 
-        INK_SLOTS = "2";     # serial endpoint: 8 slots are dead weight
-        INK_POOL = "262144";  # cap the K/V pool at 256K rows instead of
-                              # "every row that fits"
+        # The two measured departures: a serial endpoint needs two
+        # conversations rather than the default eight, and a fixed pool
+        # rather than "every row that fits". Together they took server-side
+        # pp@8K from ~7500 to ~9100.
+        INK_SLOTS = "2";
+        INK_POOL = "262144";
 
-        # The measured reason to set this: every admission logged
-        #   [ink cache] slot N prompt 32768: archive ~625 ms
-        # i.e. a synchronous pinned-host copy ahead of prefill, roughly
-        # flat in prompt size -> fixed tax per request (visible as the bad
-        # pp@256 and the TTFT floor). Default is "no limit": all rows.
-        # A conversation evicted without its copy is simply re-prefilled
-        # when it returns - irrelevant for one-shot serial requests.
+        # No synchronous pinned-host copy ahead of admission: every request
+        # used to log "[ink cache] slot N prompt 32768: archive ~625 ms", a
+        # fixed tax regardless of prompt size. A conversation evicted
+        # without its copy is re-prefilled if it ever comes back.
         INK_ARCHIVE_SYNC_ROWS = "0";
 
-        # Diagnostics (drop once measured).
-        #
-        # QE_SCHED_TRACE takes a FILE, not a bool: one JSON line per
-        # scheduler event. It has to land on the bind-mounted cache dir:
-        # everything else the container writes (/root/..., overlayfs) dies
-        # with the container and is invisible from the host.
-        # -> host path: /var/lib/qengine/cache/sched.jsonl (owned by uid 985)
-        QE_SCHED_TRACE = "/root/.cache/qengine/sched.jsonl";
-        # These two print to stdout, i.e. straight into journald:
-        QE_POOL_LOG = "1";    # K/V pool placement decisions
-        INK_CACHE_LOG = "1";  # Inkling expert-cache behaviour
+        # [ink-ctx-arch] skip the asynchronous per-reply archiving too, so a
+        # finished conversation is not copied to host RAM while the next one
+        # prefills. Not yet measured.
+        INK_BG_REARM = "0";
       };
       extraOptions = extraOptions;
       podman.user = "qengine";
