@@ -42,6 +42,7 @@ rec {
     TOKENIZERS = {  # shared Qwen3.8 tokenizer; other values pass through
         'qwen3.8': '${final.qwen38-tokenizer}',
         'qwen3.8-flash-next': '${final.qwen38-tokenizer}',
+        'qwen4-35b-a3b': '${final.qwen4-tokenizer}',
         'qwen3.8-27b': '${final.qwen38-tokenizer}',
         'qwen3.5': '${final.qwen35-tokenizer}',
         'inkling-2-mini': '${final.inkling2-mini-tokenizer}',

@@ -369,6 +369,13 @@ rec {
     hash = "sha256-CZf0EMV6H05TsJ5L6PShctkO3ZVkNo+whHAwk3IpufM=";
   };
 
+  # benchmark prompt sizing for hosts/plum/qengine (checkpoint B's own file)
+  qwen4-tokenizer = fetchHF {
+    repo = "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine";
+    name = "tokenizer.json";
+    hash = "sha256-rPuLXxrv5bZwXLM/S9guBSXvzWwmZY8moVOXaWmDJi4=";
+  };
+
   qwen35-08b-mtp-q4kxl = fetchHF {
     repo = "unsloth/Qwen3.5-0.8B-MTP-GGUF";
     name = "Qwen3.5-0.8B-UD-Q4_K_XL.gguf";

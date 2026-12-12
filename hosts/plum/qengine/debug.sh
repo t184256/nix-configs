@@ -95,27 +95,21 @@ echo
 echo "=== start-up: weights / drafter / P2P / slots / context"
 banner=$(journalctl --no-pager -o cat --since 'today' \
   _SYSTEMD_UNIT=podman-qengine.service)
-PATTERNS='dense|g15|int8|drafter|mtp|dspark|peer|p2p|nvlink'
+PATTERNS='dense|g15|int8|drafter|mtp|dflash|ngram|peer|p2p|nvlink'
 PATTERNS="$PATTERNS'|slot|context|pool|graph|sm_|device|tensor|cache|warm'"
 grep -Ei "$PATTERNS" <<<"$banner" || echo 'no such lines'
 
-# Diagnostics turned on by the module: QE_POOL_LOG ("pool: slot …"),
-# INK_CACHE_LOG ("[ink cache] slot …") go to stdout/journald; QE_SCHED_TRACE
-# writes a JSONL file inside the container's cache dir = host-visible at
-# /var/lib/qengine/cache/sched.jsonl (uid 985).
+# Optional diagnostics, off in the module: QE_POOL_LOG ("pool: slot …"),
+# per-engine cache lines ([ink cache] / flash-next's equivalents) and
+# QE_SCHED_TRACE, which takes a file path inside the container's cache dir,
+# i.e. host-visible at /var/lib/qengine/cache/sched.jsonl (uid 985).
 echo
-echo "=== pool placement lines (QE_POOL_LOG)"
-journalctl --no-pager -o cat --since 'today' \
-  _SYSTEMD_UNIT=podman-qengine.service | grep -c '^pool:' || true
-journalctl --no-pager -o cat --since 'today' \
-  _SYSTEMD_UNIT=podman-qengine.service | grep '^pool:' | tail -20
-
-echo
-echo "=== ink expert-cache lines (INK_CACHE_LOG)"
-journalctl --no-pager -o cat --since 'today' \
-  _SYSTEMD_UNIT=podman-qengine.service | grep -c '\[ink cache\]' || true
-journalctl --no-pager -o cat --since 'today' \
-  _SYSTEMD_UNIT=podman-qengine.service | grep '\[ink cache\]' | tail -20
+echo "=== diagnostic markers present today"
+for m in '^pool:' '\[ink cache\]' '\[flash' '\[ink-ctx-arch\]' 'archive'; do
+  n=$(journalctl --no-pager -o cat --since 'today' \
+        _SYSTEMD_UNIT=podman-qengine.service | grep -c "$m" || true)
+  printf '%-18s %s\n' "$m" "$n"
+done
 
 echo
 echo "=== scheduler trace (QE_SCHED_TRACE)"
@@ -176,7 +170,7 @@ else
 import json, time, urllib.request as rq
 url = 'http://192.168.99.53:11111/v1/chat/completions'
 body = json.dumps({
-    'model': 'inkling-2-mini',
+    'model': 'qwen4-35b-a3b',
     'messages': [{'role': 'user',
                   'content': 'What is 17*23? Answer with just the number.'}],
     'max_tokens': 64, 'temperature': 0,

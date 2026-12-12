@@ -94,20 +94,29 @@ in
             chat_template_kwargs.enable_thinking = false;
           };
         };
+        # kept for rollback: hosts/plum/vllm served inkling-2-mini before
+        # QEngine took this endpoint over
         inkling2 = {
           temperature = 1.0;
           top_p = 1.0;
           extra_body = { top_k = 0; min_p = 0.0; };
         };
+        # Qwen-family defaults, per club-3090's Qwen4 slug
+        qwen4 = {
+          temperature = 0.6;
+          top_p = 0.95;
+          presence_penalty = 1.5;
+          extra_body = { top_k = 20; };
+        };
         # hosts: primary first, fallbacks after
         models = {
           "qwen3.8-flash-next".hosts = [ grapefruit ];
-          "inkling-2-mini".hosts = [ plum ];
+          "qwen4-35b-a3b".hosts = [ plum ];
           "qwen3.5-9b".hosts = [ plumMini ];
           "d1-3B".hosts = [ cocoa ];
         };
         aliases = {
-          "interactive" = { model = "inkling-2-mini"; params = inkling2; };
+          "interactive" = { model = "qwen4-35b-a3b"; params = qwen4; };
           "batch" = { model = "qwen3.8-flash-next"; params = qwen3Think; };
           "mini".model = "qwen3.5-9b";
           "mini-think" = { model = "qwen3.5-9b"; params = qwen3Think; };
