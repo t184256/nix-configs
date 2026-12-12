@@ -32,7 +32,8 @@
     #./safe-reboot.nix
     #./sglang
     ./paseo.nix
-    ./vllm
+    #./vllm  # kept for rollback, see hosts/plum/qengine (comment-out, not removal)
+    ./qengine
   ];
 
   hardware.rasdaemon.enable = true;

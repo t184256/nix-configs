@@ -142,6 +142,31 @@ rec {
       }
     ];
   };
+  # Inkling 2 Mini for QEngine (hosts/plum/qengine): the official checkpoint
+  # plus the two small files it uses — dense8.safetensors (GPTQ INT8 dense
+  # weights, default, one scale per 128 inputs) and mtp_qe.safetensors
+  # (fine-tuned DSpark drafter). Without them the engine falls back to the
+  # original bf16 weights (lossless, slower) and the official mtp.safetensors.
+  inkling2-mini-qengine = let
+    base = final.inkling2-mini;
+    dense8 = fetchHF {
+      repo = "bpx03/Inkling-2-Mini-QEngine";
+      name = "dense8.safetensors";
+      hash = "sha256-PUQXGJcB+wY1iGwKP7Y07+IWi6UclaFoKiVkhK7DtuI=";
+    };
+    mtpQe = fetchHF {
+      repo = "bpx03/Inkling-2-Mini-QEngine";
+      name = "mtp_qe.safetensors";
+      hash = "sha256-ctJBCSRskI7vtxUS014ZJFwJ+PTd2Ld7hCdVcivIb2c=";
+    };
+  in final.runCommand "inkling2-mini-qengine" { } ''
+    mkdir -p $out
+    for f in ${base}/*; do
+      cp --reflink=auto "$f" $out/"$(basename "$f")"
+    done
+    cp ${dense8} $out/dense8.safetensors
+    cp ${mtpQe} $out/mtp_qe.safetensors
+  '';
   inkling2-mini-tokenizer = fetchHF {
     repo = "thinkingmachines/Inkling-2-Mini";
     name = "tokenizer.json";
