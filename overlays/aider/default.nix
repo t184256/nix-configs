@@ -8,7 +8,6 @@ let
       ./strip-provider-prefix-from-announcements.patch
       ./compact-tokens-output.patch
       ./reduce-blank-lines.patch
-      ./add-litellm-1.108-exceptions.patch  # teach old aider the new *Errors
     ];
   };
 in {

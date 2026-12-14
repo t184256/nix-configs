@@ -4,7 +4,7 @@
 _: prev:
 
 let
-  version = "6.1.4";
+  version = "6.2.1";
 in
 {
   podmanMachineImage =
@@ -12,6 +12,6 @@ in
     prev.fetchurl {
       url = "https://github.com/podman-container-tools/podman-machine-os/"
         + "releases/download/v${version}/podman-machine.x86_64.qemu.qcow2.zst";
-      sha256 = "sha256-ygUuEtxZOh3noNapiipRV7m68yCnmSC08YGspFKekb0=";
+      sha256 = "sha256-Rrw4s0iD0Q+iKgyGhU/hGlqHopmWHO5IRZWE3y1l0kk=";
     };
 }

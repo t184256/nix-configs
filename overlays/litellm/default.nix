@@ -24,7 +24,6 @@ in {
       }).overrideAttrs (old: {
         patches = (old.patches or []) ++ [
           ./custom-openai-extra-body.patch
-          ./lazy-soundfile-import.patch
           ./prompt-progress-passthrough.patch
         ];
         propagatedBuildInputs =
