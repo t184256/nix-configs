@@ -17,6 +17,20 @@ echo "hostname=$(hostname)"
 # HTTP probes need a python; if root's PATH has none, fall back to raw TCP
 PYBIN="$(command -v python3 || true)"
 
+# Scope every journal query to the current server run rather than to the whole
+# calendar day: a restart in the middle of the day used to drag the previous
+# container's lines (and its stale archive/disk-cache errors) into the report.
+START_TS="$(systemctl show podman-qengine.service \
+  -p ExecMainStartTimestamp --value 2>/dev/null || true)"
+if [ -n "$START_TS" ] && SINCE_ISO="$(date -Is -d "$START_TS" 2>/dev/null)";
+then
+  J_SINCE=(--since "$SINCE_ISO")
+  echo "journal scoped to this server run since $SINCE_ISO"
+else
+  J_SINCE=(-b)
+  echo 'journal scoped to this boot (unit start time unavailable)'
+fi
+
 tcp_probe() {  # tcp_probe PORT PATH — bare HTTP/1.0 GET via /dev/tcp
   local port=$1 path=$2
   exec 3<>/dev/tcp/192.168.99.53/${port} || { echo "ERR connect :${port}"; return 1; }
@@ -88,12 +102,12 @@ ls -laR /var/lib/qengine 2>&1 | head -60
 # combining _SYSTEMD_UNIT= with SYSLOG_IDENTIFIER= ANDs the groups.
 echo
 echo "=== qengine start-up banner (what did the engine load?)"
-journalctl --no-pager -o short-iso --since 'today' \
+journalctl --no-pager -o short-iso "${J_SINCE[@]}" \
   _SYSTEMD_UNIT=podman-qengine.service | head -120
 
 echo
 echo "=== start-up: weights / drafter / P2P / slots / context"
-banner=$(journalctl --no-pager -o cat --since 'today' \
+banner=$(journalctl --no-pager -o cat "${J_SINCE[@]}" \
   _SYSTEMD_UNIT=podman-qengine.service)
 PATTERNS='dense|g15|int8|drafter|mtp|dflash|ngram|peer|p2p|nvlink'
 PATTERNS="$PATTERNS'|slot|context|pool|graph|sm_|device|tensor|cache|warm'"
@@ -104,9 +118,9 @@ grep -Ei "$PATTERNS" <<<"$banner" || echo 'no such lines'
 # QE_SCHED_TRACE, which takes a file path inside the container's cache dir,
 # i.e. host-visible at /var/lib/qengine/cache/sched.jsonl (uid 985).
 echo
-echo "=== diagnostic markers present today"
+echo "=== diagnostic markers in this run"
 for m in '^pool:' '\[ink cache\]' '\[flash' '\[ink-ctx-arch\]' 'archive'; do
-  n=$(journalctl --no-pager -o cat --since 'today' \
+  n=$(journalctl --no-pager -o cat "${J_SINCE[@]}" \
         _SYSTEMD_UNIT=podman-qengine.service | grep -c "$m" || true)
   printf '%-18s %s\n' "$m" "$n"
 done
@@ -133,7 +147,7 @@ ls -l /var/lib/qengine/cache/logs/ 2>&1 || echo 'no logs dir'
 
 echo
 echo "=== last 40 engine lines"
-journalctl --no-pager -o cat --since 'today' \
+journalctl --no-pager -o cat "${J_SINCE[@]}" \
   _SYSTEMD_UNIT=podman-qengine.service | tail -40
 
 echo
