@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 URL = 'http://192.168.99.53:11111'
-MODEL = 'qwen4-35b-a3b'
-SEATS = 3                  # FLASH_MAX_SEQS in the module
+MODEL = 'qwen3.8-27b'
+SEATS = 3                  # QE_MAX_SEQS in the module
 MAX_MODEL_LEN = 262144     # the window QEngine advertises for this model
 
 

@@ -1,20 +1,27 @@
 { config, lib, pkgs, ... }:
 
-# Qwen4-35B-A3B on 2x RTX 3090 NVLink via QEngine (bpx03/QEngine), following
-# club-3090's dual slug models/qwen4-35b-a3b/qengine/compose/dual/
-# qengine-int4-denseint8, with checkpoint B (INT4 dense layers).
-# The container never touches the network.
+# Qwen3.8-27B (dense INT8 W8A16, group-128) on 2x RTX 3090 NVLink via QEngine
+# (bpx03/QEngine), checkpoint bpx03/Qwen3.8-27B-INT8-QEngine plus the syvai
+# DFlash2 drafter mounted beside it as /app/models/Qwen3.8-27B-DFlash2.
 #
-# Previously served here: Inkling 2 Mini (same engine, single-card slug),
-# before that hosts/plum/vllm - both still importable for rollback.
+# That drafter is not optional in practice: with nothing mounted next to it,
+# the server spends QE_FETCH_WAIT_S (120 s) of every boot trying to download
+# syvai/Qwen3.8-27B-DFlash2-W4A16 from huggingface.co, gets nowhere against the
+# qengine slice's IPAddressAllow, and falls back to the checkpoint's own MTP
+# head for that start ("DFlash2 drafter: no checkpoint").  With it mounted the
+# container really does go online-free.
 #
-# This image must ship build/libqflash_q35.so or the Flash-Next engine will
-# not know the arch; check after a pin change:
-#   podman run --rm <image> ls /app/build
+# Previously served here: Qwen4-35B-A3B + its RadixArk drafter;
+# before that Inkling 2 Mini (same engine) - all importable from git for
+# rollback.
+#
+# Matches club-3090's models/qwen3.8-27b/qengine/compose/dual redhat-int4 slug,
+# modulo checkpoints (we mount a W8A16 int8 build in place of RedHatAI's INT4)
+# and local knobs kept where their semantics differed.
 
-# bench-qengine --think, Qwen4-35B-A3B checkpoint B: three seats, KV pool
-# 898048 tokens, n-gram table pinned. This is the wrapper's own default
-# invocation (tg 4096, five runs per point), so it is the reference table:
+# bench-qengine history tables below mostly predate this switch (they were
+# measured with Qwen4-35B-A3B); re-run them after promotion to compare.
+# Old reference point (the wrapper's own default invocation, tg 4096):
 # target      pp      ttft   avg pp   decode tps    gen
 #    256     256    0.049s     5193        307.5   4096
 #   8192    8192    0.562s    14567        273.2   4096
@@ -135,30 +142,37 @@ let
   # Per-file bind mounts rather than one directory mount. A linked model dir
   # like overlays/models.nix builds is a symlink farm pointing into the store,
   # invisible inside the container, and materialising one of these trees would
-  # duplicate ~44 GB in it.
+  # duplicate ~28 GB in it.
   #
   # The manifest lives here rather than in overlays/ because nixpkgs.overlays
   # is autoimport.asList ./overlays: every .nix file dropped there becomes an
   # overlay, and this is data. It also only ever concerns this one host.
   #
-  # The drafter is mounted as a sibling of the checkpoint under its own name:
-  # that is where the Flash-Next engine looks it up.
-  modelFiles = import ./model-files.nix;
-  fetchModelFile = repo: name: hash:
-    pkgs.fetchurl {
-      inherit name hash;
-      url = "https://huggingface.co/${repo}/resolve/main/${name}";
-    };
-  bindsFor = repo: dest: files:
-    map (n: "${fetchModelFile repo n (builtins.getAttr n files)}:${dest}/${n}")
+  # bindsWith takes a fetcher so entries can be pinned to a revision instead of
+  # a branch (bindsFor keeps the usual /main/ one).
+  fetchAt = base: name: hash:
+    pkgs.fetchurl { inherit name hash; url = "${base}${name}"; };
+  bindsWith = fetch: dest: files:
+    map (n: "${fetch n (builtins.getAttr n files)}:${dest}/${n}")
       (builtins.attrNames files);
+  bindsFor = repo: dest: files:
+    bindsWith
+      (fetchAt ("https://huggingface.co/${repo}/resolve/main/")) dest files;
+
+  modelFiles = import ./model-files.nix;
   modelMounts = bindsFor
-    "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine"
-    "/app/models/Qwen4-35B-A3B-QE"
-    modelFiles.qwen4;
-  drafterMounts = bindsFor
-    "RadixArk/Qwen4-35B-A3B-Dflash2"
-    "/app/models/Qwen4-35B-A3B-DFlash2"
+    "bpx03/Qwen3.8-27B-INT8-QEngine"
+    "/app/models/Qwen3.8-27B-QE"
+    modelFiles.qwen38;
+
+  # Mounted as a sibling of the checkpoint under its own name, one of the two
+  # paths the engine probes ($QE_MODEL/dflash2 being the other); see the note
+  # in model-files.nix about what happens when it is absent.
+  drafterRepo = "syvai/Qwen3.8-27B-DFlash2-W4A16";
+  drafterRev = "4d30ec736ffc6b8688dc2ae2b502d9b48bdec279";
+  drafterMounts = bindsWith
+    (fetchAt "https://huggingface.co/${drafterRepo}/resolve/${drafterRev}/")
+    "/app/models/Qwen3.8-27B-DFlash2"
     modelFiles.dflash2;
 
   # the image only has python3, no curl: probe /health with the stdlib
@@ -222,37 +236,26 @@ in
         # Same shape as the club-3090 dual slug for this model, which sets no
         # engine knobs at all beyond the three below and passes the rest
         # through unset (the engine sizes them itself).
-        QE_MODEL = "/app/models/Qwen4-35B-A3B-QE";
+        QE_MODEL = "/app/models/Qwen3.8-27B-QE";
         QE_DEVICES = "0,1";  # P2P over NVLink
 
-        # Three tiers for stored context, in order of speed:
+        # Engine-local storage tiers stay as tuned here:
         #   VRAM  the pool holds 898048 tokens at three seats ~= 3.4 windows
         #   RAM   the archive's hot tier, pinned host RAM (below)
         #   NVMe  --disk-cache below it, on /mnt/hdd/fast
-        # Three seats therefore seat about three full-length conversations at
-        # once; anything past that gets archived rather than squeezing the pool,
-        # which is what made deep prefills slow at sixteen seats.
         #
-        # Seats are named per engine - the generic variable does nothing here,
-        # as the boot log says:
-        #   [settings] QE_MAX_SEQS=2 is set but has no effect for
-        #              Qwen3.8-Flash-Next (seats: ... Flash-Next FLASH_MAX_SEQS)
-        FLASH_MAX_SEQS = "3";
+        # Variable names follow the engine's family detection: the generic
+        # variables (QE_MAX_SEQS, QE_KV_ARCHIVE_GB...) apply here; the
+        # FLASH_* ones were previously passed but are inert under this engine.
+        QE_MAX_SEQS = "3";
 
-        # Host-RAM plan: pinned table 20.8 + archive 16 + prefixes 4, against
-        # ~85 GB of pins at the untouched defaults.
-        #
-        # Disk mode for the n-gram table (FLASH_NGRAM_PIN=0) was tried and is
-        # not a saving worth having: the engine keeps 12.0 GB of it resident
-        # either way, so locking all 20.8 costs under 9 GB more while unpinned
-        # drafting lost ~25 % of decode (225 vs 300 tok/s) and the first points
-        # of a sweep halved until the pages came in.
-        FLASH_NGRAM_PIN = "1";      # full table locked, not file-mapped
-        FLASH_KV_ARCHIVE_GB = "16"; # hot tier above the disk cache
-        FLASH_PREFIX_GB = "4";      # pinned system prompts
+        # Host-RAM tiers beyond VRAM. The FLASH_NGRAM_PIN table lock belonged
+        # to the flash-family drafting corpus this model does not use.
+        QE_KV_ARCHIVE_GB = "16";    # hot tier above the disk cache
+        QE_PREFIX_GB = "4";        # pinned system prompts
         QE_SNAPSHOTS = "4";         # per seat, ~150 MB each
 
-        QE_THINKING_BUDGET = "low:8192,high:16384,xhigh:32768";
+        QE_THINKING_BUDGET = "low:8192,medium:16384,xhigh:32768";
         QE_SAMPLING_THINKING = "presence_penalty=1.5";
 
         # Their compose wraps the entrypoint to inject these; run.sh appends
@@ -261,8 +264,8 @@ in
         # endpoint never has a burst to wait for. The disk-cache cap is not a
         # free-space check: size it to what /mnt/hdd/fast can spare.
         # One line: run.sh interpolates this into the command unquoted.
-        QE_EXTRA_ARGS = "--served-name qwen4-35b-a3b --think 1 --vision 0 "
-          + "--burst-wait 0 --disk-cache /kv-offload/qwen4-35b-a3b "
+        QE_EXTRA_ARGS = "--served-name qwen3.8-27b --think 1 --vision 0 "
+          + "--burst-wait 0 --disk-cache /kv-offload/qwen3.8-27b "
           + "--disk-cache-gb 96";
       };
       extraOptions = extraOptions;
@@ -336,19 +339,24 @@ in
 
     environment.systemPackages = [
       (pkgs.writeShellScriptBin "bench-qengine" ''
-        exec ${pkgs.llama-benchy-nice}/bin/llama-benchy-nice \
-          --base-url http://192.168.99.53:11111/v1 \
-          --model qwen4-35b-a3b \
-          --tokenizer qwen4-35b-a3b \
+        # Note: array form on purpose; in a backslash-continued exec line a
+        # comment following the continuation would join into that logical line
+        # and swallow every argument after it (including "$@") with no error.
+        args=(
+          --base-url http://192.168.99.53:11111/v1 --model qwen3.8-27b
+          --tokenizer qwen3.8-27b
           # Stops below the advertised ceiling on purpose: /v1/models says
           # max_prompt_tokens=262140 in a 262144-token window, and filling it
           # exactly starves the reply (a 262140 prompt generated one token).
-          --pp 256 8192 16384 32768 65536 131072 196608 245760 \
+          --pp 256 8192 16384 32768 65536 131072 196608 245760
           # 4096 generated tokens per point: at ~300 tok/s that is a little
           # over ten seconds of decode, which is long enough for the token rate
           # to mean something; shorter generations measure start-up.
-          --tg 4096 --runs 5 --no-cache \
-          "$@"
+          --tg 4096 --runs 5 --no-cache
+        )
+        # later user flags override the defaults: argparse keeps the last
+        # ''${ is Nix escaping here: the array expansion belongs to bash
+        exec ${pkgs.llama-benchy-nice}/bin/llama-benchy-nice "''${args[@]}" "$@"
       '')
       (pkgs.writers.writePython3Bin "qengine-self-check" {
         libraries = [ pkgs.python3Packages.requests ];
