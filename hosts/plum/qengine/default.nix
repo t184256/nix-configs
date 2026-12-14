@@ -9,15 +9,18 @@
 let
   image = pkgs.dockerTools.pullImage {
     imageName = "ghcr.io/bpx03/qengine";
+    # 2.3.0: adaptive DFlash2 draft length (+11 % code, +3 % prose single
+    # stream), lookup corpus moved out of the base image, MTP acceptor reset
+    # per prompt, vision recovery after encoder failure.
     imageDigest =
-      "sha256:dbef995a12890463a4f4fe3a2545d2c65f3297e1809ab3328dafc5cfe2a2c72e";
+      "sha256:83c0401aa51ec0b7442c30bbf2c772fa37be76b69dff54b5395a375ddf45c209";
     arch = "amd64";
     finalImageName = "ghcr.io/bpx03/qengine";
-    finalImageTag = "2.2.0";
-    outputHash = "sha256-m/ayfz5V3ItBfv45I8BNXrCPkEhc7EY3OWkf9mJ/WKg=";
+    finalImageTag = "2.3.0";
+    outputHash = "sha256-eJqzNYG6l4iOLEPlUTGX3WqvwGPw/S9G/UbkyF1ohkg=";
     outputHashAlgo = "sha256";
   };
-  imageName = "ghcr.io/bpx03/qengine:2.2.0";
+  imageName = "ghcr.io/bpx03/qengine:2.3.0";
 
   model = pkgs.inkling2-mini-qengine;
   flatten = name: src: pkgs.runCommand "${name}-flat" { } ''
