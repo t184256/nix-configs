@@ -9,16 +9,9 @@
     flake-utils.inputs.systems.follows = "systems";
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-compat.url = "github:edolstra/flake-compat";
-    gitignore.url = "github:hercules-ci/gitignore.nix";
-    gitignore.inputs.nixpkgs.follows = "nixpkgs";
     git-hooks.url = "github:cachix/git-hooks.nix";
     git-hooks.inputs.nixpkgs.follows = "nixpkgs";
     git-hooks.inputs.flake-compat.follows = "flake-compat";
-    pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
-    pre-commit-hooks.inputs.nixpkgs.follows = "nixpkgs";
-    pre-commit-hooks.inputs.flake-compat.follows = "flake-compat";
-    devshell.url = "github:numtide/devshell";
-    devshell.inputs.nixpkgs.follows = "nixpkgs";
     nmd.url = "sourcehut:~rycee/nmd";
     nmd.inputs.nixpkgs.follows = "nixpkgs";
     nix-formatter-pack.url = "github:Gerschtli/nix-formatter-pack";
@@ -64,7 +57,6 @@
     simple-nixos-mailserver.inputs.flake-compat.follows = "flake-compat";
     simple-nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
     simple-nixos-mailserver.inputs.git-hooks.follows = "git-hooks";
-    simple-nixos-mailserver.inputs.git-hooks.inputs.gitignore.follows = "gitignore";
 
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -84,20 +76,19 @@
     deploy-rs.inputs.flake-compat.follows = "flake-compat";
     nixos-generators.url = "github:nix-community/nixos-generators";
     nixos-generators.inputs.nixpkgs.follows = "nixpkgs";
+    # share flake-parts' copy of nixpkgs.lib instead of carrying a second one
+    nixos-generators.inputs.nixlib.follows = "flake-parts/nixpkgs-lib";
 
     jailed-agents = {
       url = "github:andersonjoseph/jailed-agents";
       inputs.flake-utils.follows = "flake-utils";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.inputs = {
-        blueprint.inputs.nixpkgs.follows = "nixpkgs";
-        blueprint.inputs.systems.follows = "systems";
         bun2nix.inputs.nixpkgs.follows = "nixpkgs";
         bun2nix.inputs.systems.follows = "systems";
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
 

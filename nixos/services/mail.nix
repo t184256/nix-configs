@@ -43,8 +43,7 @@ in
     domains = [ "unboiled.info" ];
     messageSizeLimit = 209715200;  # 200 MB
     x509.useACMEHost = "unboiled.info";
-    enableManageSieve = true;
-    localDnsResolver = false;  # I have a DNS server on the same host
+    listeners.manageSieve.enable = true;
     accounts = accounts';
   };
 
