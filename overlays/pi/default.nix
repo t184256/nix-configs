@@ -1,7 +1,7 @@
 final: prev:
 
 let
-  newerVer = "1.8.0";
+  newerVer = "1.9.0";
   freshSrc = prev.fetchFromGitHub {
     owner = "earendil-works";
     repo = "pi";
