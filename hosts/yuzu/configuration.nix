@@ -42,6 +42,7 @@
     rocmPackages.rocminfo
     rocmPackages.rocm-smi
     amdgpu_top
+    amdtop
     radeontop
   ];
 

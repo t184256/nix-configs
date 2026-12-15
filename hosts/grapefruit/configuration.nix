@@ -53,6 +53,7 @@
     rocmPackages.rocminfo
     rocmPackages.rocm-smi
     amdgpu_top
+    amdtop
     radeontop
     #(vllm.override {
     #  #torch = python312Packages.torch.override {
