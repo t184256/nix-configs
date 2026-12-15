@@ -286,6 +286,13 @@ rec {
     hash = "sha256-X/VAl0BqkFzzpyTHCRJM6w4+ECNe6GIpiWnpHJb6luY=";
   };
 
+  # incoai/Qwen3.8-Flash-Next-DFlash2-GGUF, recommended over the MTP sidecar
+  qwen38-flash-next-dflash2-q4km = fetchHF {  # for gufo, DFlash2 drafter
+    repo = "incoai/Qwen3.8-Flash-Next-DFlash2-GGUF";
+    name = "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf";
+    hash = "sha256-LxdOWTmYx33w63yhOWGRWibyX3lE14Shg44YVuhX/w0=";
+  };
+
   # The sidecar MBufo's own release notes use for its v2q8k runs; unlike
   # the ROCmFP4-FAST MTP artifact it has nextn.hc_head_{norm,down,up}, so
   # no repack applies (all tensors are already Q8_0/F32).

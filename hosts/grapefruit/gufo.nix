@@ -4,6 +4,7 @@
 
 # Qwen3.8-Flash-Next (UD-Q4_K_XL + shared-Q8 MTP), gfx1151-only:
 # compared to gufo, it gains q8 KV, impressive parallelism and ROCm-FAST
+# MTP is picked over DFlash2 specifically because it works better in parallel
 
 # 86576M GTT / ~98G of actual usage ???
 

@@ -92,6 +92,8 @@
       };
     };
 
+    gufo.url = "github:gufo-org/gufo";
+    gufo.inputs.nixpkgs.follows = "nixpkgs";
     mbufo.url = "github:dardeaw/MBufo";
     mbufo.inputs.nixpkgs.follows = "nixpkgs";
 
