@@ -19,6 +19,8 @@ _ :
                 Port = 227; };
       grapefruit = { User = "monk"; Hostname = "192.168.99.52"; };
       plum = { User = "monk"; Hostname = "192.168.99.53"; };
+      yuzu = { User = "monk"; Hostname = "192.168.98.6"; };
+      #yuzu = { User = "monk"; Hostname = "192.168.99.54"; };
       sloe = { User = "monk"; Hostname = "sloe.unboiled.info"; };
       watermelon = { User = "monk"; Hostname = "watermelon.unboiled.info"; };
       etrog = { User = "monk"; Hostname = "etrog.unboiled.info"; };

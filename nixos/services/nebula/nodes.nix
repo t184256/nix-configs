@@ -27,4 +27,5 @@
   spondias = { int = "192.168.99.51"; routines = 2; };
   grapefruit = { int = "192.168.99.52"; routines = 4; };
   plum = { int = "192.168.99.53"; routines = 2; };
+  yuzu = { int = "192.168.99.54"; routines = 4; };
 }
