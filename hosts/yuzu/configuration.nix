@@ -10,6 +10,7 @@
     ./hardware.nix
     ./network.nix
     ./performance.nix
+    ./cooling.nix
     #./apollo.nix
     ../../nixos/services/nebula ../../nixos/services/nebula/2024.nix
     ../../nixos/services/nps.nix  # rather condition on interactive or something
