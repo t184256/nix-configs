@@ -147,5 +147,6 @@
   environment.systemPackages = with pkgs; [
     amdgpu_top
     amdtop
+    nvitop
   ];
 }
