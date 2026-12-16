@@ -75,6 +75,7 @@ in
         plumMini = "http://192.168.99.53:11113/v1";
         grapefruit = "http://192.168.99.52:11111/v1";
         cocoa = "http://192.168.99.7:11113/v1";
+        yuzu = "http://192.168.99.54:11111/v1";
         qwen3Think = {
           temperature = 0.6;
           top_p = 0.95;
@@ -109,6 +110,8 @@ in
         aliases = {
           "interactive" = { model = "inkling-2-mini"; params = inkling2; };
           "batch" = { model = "qwen3.8-flash-next"; params = qwen3Think; };
+          "advisor" =
+            { model = "qwen3.8-flash-next"; params = qwen3Think; host = yuzu; };
           "mini".model = "qwen3.5-9b";
           "mini-think" = { model = "qwen3.5-9b"; params = qwen3Think; };
           "mini-nothink" = { model = "qwen3.5-9b"; params = qwen3Nothink; };
@@ -138,15 +141,23 @@ in
               // (extra.extra_body or {});
           } // (builtins.removeAttrs extra [ "extra_body" ]);
         };
-        mkEntries = clientName: { model, params ? {} }:
-          let inherit (models.${model}) hosts; in
-            [ (mkModel clientName (builtins.head hosts) model params) ]
+        mkEntries = clientName: {
+          model, params ? {}, host ? null, backend ? null,
+        }:
+          let
+            hosts = if host != null then [ host ] else models.${model}.hosts;
+            backendName = if backend != null then backend else model;
+          in
+            [ (mkModel clientName (builtins.head hosts) backendName params) ]
             ++ map
-              (h: mkModel "fb-${clientName}" h model params)
+              (h: mkModel "fb-${clientName}" h backendName params)
               (builtins.tail hosts);
-        mkFallback = clientName: { model, ... }:
-          if builtins.length models.${model}.hosts < 2 then []
-          else [ { "${clientName}" = [ "fb-${clientName}" ]; } ];
+        mkFallback = clientName: { model, host ? null, ... }:
+          let
+            hosts = if host != null then [ host ] else models.${model}.hosts;
+          in
+            if builtins.length hosts < 2 then []
+            else [ { "${clientName}" = [ "fb-${clientName}" ]; } ];
       in {
         general_settings.dangerously_permit_weak_or_unset_master_key = true;
         model_list = builtins.concatLists (builtins.attrValues
