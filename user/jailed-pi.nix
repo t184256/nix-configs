@@ -89,6 +89,10 @@ let
             input = [ "text" "image" ];
             contextWindow = 262144; }
             // qwen38Effort)
+          ({ id = "advisor"; reasoning = true;
+            input = [ "text" "image" ];
+            contextWindow = 262144; }
+            // qwen38Effort)
           # qwen3.5-9b on plum's mini unit: 64k
           # thinking is template-side, so no qwen38Effort here
           { id = "mini"; input = [ "text" ]; contextWindow = 65536;
