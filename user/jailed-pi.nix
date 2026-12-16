@@ -194,13 +194,13 @@ let
     quietStartup = true;
   };
 
-  # pi-advisor: batch reviews interactive, only when interactive is active
+  # pi-advisor: yuzu's advisor reviews interactive, only when interactive is active
   # (gated via overlays/pi/extensions/pi-advisor/interactive-only.patch).
   # Aggressive steering: every tool completion, turn end, quiet-period
   # debounce and full settle.
   piAdvisorJson = pkgs.writeText "pi-advisor.json" (builtins.toJSON {
     enabled = true;
-    advisorModel = "litellm/batch";
+    advisorModel = "litellm/advisor";
     thinking = true;
     thinkingLevel = "medium";
     contextChars = 10 * 1000 * 1000;  # effectively infinity, compaction trims
