@@ -94,7 +94,7 @@
 
     gufo.url = "github:gufo-org/gufo";
     gufo.inputs.nixpkgs.follows = "nixpkgs";
-    mbufo.url = "github:dardeaw/MBufo";
+    mbufo.url = "github:t184256/MBufo/v1.1.0-fix-nix-build";
     mbufo.inputs.nixpkgs.follows = "nixpkgs";
 
     paseo.url = "github:getpaseo/paseo/v0.20.3";
