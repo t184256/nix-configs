@@ -47,4 +47,11 @@ in {
       });
   };
   litellm-slim = final.python3Packages.litellm;
+
+  # bedrock-only boto3 drags botocore (120 MiB) into the proxy closure
+  litellm = prev.litellm.overrideAttrs (old: {
+    propagatedBuildInputs = prev.lib.filter
+      (d: (d.pname or "") != "boto3") old.propagatedBuildInputs;
+    dontCheckRuntimeDeps = true;  # wheel metadata still requires boto3
+  });
 }
