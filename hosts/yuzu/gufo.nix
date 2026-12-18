@@ -97,7 +97,7 @@ let
     host = "192.168.99.54";
     port = 11111;
     model =
-      "${pkgs.qwen38-flash-next-ud-q4kxl}/" +
+      "${pkgs.qwen38-flash-next-ud-q4kxl}/UD-Q4_K_XL/" +
       "Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
     dflashModel = pkgs.qwen38-flash-next-dflash2-q4km;
     servedModelName = "qwen3.8-flash-next";

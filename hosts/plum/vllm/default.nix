@@ -186,11 +186,12 @@ let
   flatten = name: src: pkgs.runCommand "${name}-flat" { } ''
     mkdir -p $out
     for f in ${src}/*; do
+      [ -f "$f" ] || continue  # skip subdirs
       cp --reflink=auto "$f" $out/"$(basename "$f")"
     done
   '';
-  modelFlat = flatten "inkling2-mini-flat" model;
-  drafterFlat = flatten "inkling2-dflash2-flat" pkgs.inkling2-dflash2;
+  modelFlat = flatten "inkling2-mini" model;
+  drafterFlat = flatten "inkling2-dflash2" pkgs.inkling2-dflash2;
   imageName = "docker.io/vllm/vllm-openai:inkling-2-mini";
 
   launch = pkgs.writeShellScript "vllm-launch" ''

@@ -34,10 +34,15 @@ let
   # content for small text files (they have SHA1 etags, not SHA256).
   fetchHFModel = { pname, repo, files }:
     let
-      fetchedFiles = map ({ path, hash, name ? builtins.baseNameOf path }:
-        fetchHF { inherit repo hash name path; }) files;
+      fetchedFiles = builtins.listToAttrs (map # repo path -> derivation
+        ({ path, hash, name ? builtins.baseNameOf path }:
+          { name = path; value = fetchHF { inherit repo hash name path; }; })
+        files);
       links = prev.lib.concatMapStringsSep "\n"
-        (f: "ln -s ${f} $out/${f.name}") fetchedFiles;
+        (path: ''
+          mkdir -p $out/${prev.lib.dirOf path}
+          ln -s ${fetchedFiles.${path}} $out/${path}
+        '') (builtins.attrNames fetchedFiles);
     in prev.runCommand pname { } ''
       mkdir -p $out
       ${links}
