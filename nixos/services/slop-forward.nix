@@ -187,6 +187,17 @@ in
               client_max_body_size 0;
             '';
           };
+          # generations and edits for Qwen-Image-2.1; skips litellm, which
+          # has no image-edit config for custom_openai backends
+          "/v1/images" = {
+            proxyPass = "http://192.168.99.54:11444";
+            extraConfig = ''
+              auth_request /custom-auth;
+              proxy_read_timeout 1800s;  # cold load + generation
+              proxy_request_buffering off;  # stream multipart source images
+              client_max_body_size 50m;
+            '';
+          };
           # batch speech-to-text for Leantype-style clients (multipart POST,
           # Bearer auth, {"text":...} replies)
           "/v1/audio" = {
