@@ -349,6 +349,74 @@ rec {
     hash = "sha256-LniPjFEdgJPHtDy4ey/X4UIoNAMYBX+PsgyG3y7+I1U=";
   };
 
+  # Qwen-Image 2.1
+  qwen-image-2_1 = fetchHFModel {
+    pname = "qwen-image-2.1";
+    repo = "Qwen/Qwen-Image-2.1";
+    files = [
+      {
+        path = "model_index.json";
+        hash = "sha256-zx7NEE6gkIVdYNjOwIlcHp1u5Bsvh+Ixtni+7NHPeAk=";
+      }
+      {
+        path = "processor/preprocessor_config.json";
+        hash = "sha256-k1hQYqgNtejKA478dyaj5kEdnblIRy2B1jxjA5k76MU=";
+      }
+      {
+        path = "processor/tokenizer.json";
+        hash = "sha256-rrEzB6cazY/oGGHZStVKtonfdzMYgJ7tPL55S0SS2uQ=";
+      }
+      {
+        path = "scheduler/scheduler_config.json";
+        hash = "sha256-WJXzoWfBSpZ/6axwxkkkrlrMeXmeBnn9EpB+WUpxPNE=";
+      }
+      {
+        path = "text_encoder/config.json";
+        hash = "sha256-YAEzGUn3+Gq215GoCxIkbU+NpRWfoIw+YjaKOfNtY6k=";
+      }
+    ] ++ hfShardFiles {
+      nameTemplate = "model-000{nn}-of-00004.safetensors";
+      pathTemplate = "text_encoder/model-000{nn}-of-00004.safetensors";
+      shards = [
+        "sha256-3eACkbX3+5IBOJUxCj2g3bp4Z0358Q1QXTdSQ9wB/G8="
+        "sha256-kEf6zMCm2YSWpS1V8nvhyUqcJZ0eKD++oBKNBUqUjUI="
+        "sha256-jFQYdlTAF2tzrnN4W/eR3JoUyd9/tDEAg6CdQgSMtX4="
+        "sha256-UxFTKqrq4yWetqeyxgBja+EVmt997TX1NXn30OfUPN0="
+      ];
+    } ++ [
+      {
+        path = "text_encoder/model.safetensors.index.json";
+        hash = "sha256-hZFGv/jbHWF/yotFelIj7f+WO7cAdrNkXyGJ/gVAoUc=";
+      }
+      {
+        path = "transformer/config.json";
+        hash = "sha256-Vq4ygcTmwtGqNlglLRh0iAcYFf15vvFYCLsCBfwaIkE=";
+      }
+    ] ++ hfShardFiles {
+      nameTemplate =
+        "diffusion_pytorch_model-000{nn}-of-00002.safetensors";
+      pathTemplate =
+        "transformer/diffusion_pytorch_model-000{nn}-of-00002.safetensors";
+      shards = [
+        "sha256-nmvC1kHme/J3iV6od3FBBEo48+23EBvEabKWHdfDa0s="
+        "sha256-Oq8jTcvhKFMEeXNYVKNGtePmYoO3wR21b4NrvRwT66o="
+      ];
+    } ++ [
+      {
+        path = "transformer/diffusion_pytorch_model.safetensors.index.json";
+        hash = "sha256-F5h/ZiOxyBTQ71WhN9mRQrezsEDrG/JBtVdd01r4A6I=";
+      }
+      {
+        path = "vae/config.json";
+        hash = "sha256-l4XVJ7J4y4shDp9IqAKNkqQZCWjOfiTI/IXZ0bgva6I=";
+      }
+      {
+        path = "vae/diffusion_pytorch_model.safetensors";
+        hash = "sha256-oHobfE7ilmobO9w33ptPmD1Wk35GYZ9wmoC25JBnVBc=";
+      }
+    ];
+  };
+
   # shared by all Qwen3.8 models (identical tokenizer.json, verified)
   qwen38-tokenizer = fetchHF {
     repo = "Qwen/Qwen3.8-Flash-Next";
