@@ -3,6 +3,7 @@ final: prev:
 
 let
   newerVer = "2026.12.12";
+  newerEjsVer = "0.9.0";  # yt-dlp requires exact ejs version
   overrides-fresh = _: {
     name = "yt-dlp-${newerVer}";
     version = newerVer;
@@ -12,28 +13,43 @@ let
       rev = newerVer;
       hash = "sha256-5cO2Eoym8PiAx0fk77C59Yrlk2+YcVaSwNdH7OT4Vzg=";
     };
-    ### !!! remove
-    postPatch = ''
-      substituteInPlace yt_dlp/version.py \
-        --replace-fail "UPDATE_HINT = None" 'UPDATE_HINT = "Nixpkgs/NixOS likely already contain an updated version.\n       To get it run nix-channel --update or nix flake update in your config directory."'
-        # deno is required for full YouTube support (since 2025.11.12).
-        # This makes yt-dlp find deno even if it is used as a python dependency, i.e. in kodiPackages.sendtokodi.
-        # Crafted so people can replace deno with one of the other JS runtimes.
-        substituteInPlace yt_dlp/utils/_jsruntime.py \
-          --replace-fail "path = _determine_runtime_path(self._path, '${final.deno.meta.mainProgram}')" "path = '${prev.lib.getExe final.deno}'"
-    '';
-    ### !!! remove
   };
+  yt-dlp-ejs = prev.python3Packages.buildPythonPackage rec {
+    pname = "yt-dlp-ejs";
+    version = newerEjsVer;
+    pyproject = true;
+    src = prev.fetchFromGitHub {
+      owner = "yt-dlp";
+      repo = "ejs";
+      tag = version;
+      hash = "sha256-FcPmzfDM+mkxAxY4+MsMjgelQdb33z81351pNeBFKaM=";
+    };
+    pnpmDeps = prev.fetchPnpmDeps {
+      inherit pname version src;
+      pnpm = prev.pnpm_10;
+      fetcherVersion = 3;
+      hash = "sha256-95++ahL7kOLuD79jwYy4Qs7K2Ai8OCqib/0ZzN2c4+c=";
+    };
+    build-system = with prev.python3Packages; [ hatch-vcs hatchling ];
+    nativeBuildInputs = [ prev.nodejs prev.pnpmConfigHook prev.pnpm_10 ];
+    pythonImportsCheck = [ "yt_dlp_ejs" ];
+  };
+  python3Packages-ejs = prev.python3Packages.overrideScope (
+    _: _: { inherit yt-dlp-ejs; }
+  );
   overrides-plugins = oa: {
     propagatedBuildInputs = (oa.propagatedBuildInputs or []) ++ [
       bgutil-ytdlp-pot-provider
     ];
   };
   overrides-fresh-plugins = oa: (overrides-fresh oa) // (overrides-plugins oa);
-  yt-dlp = prev.yt-dlp.overridePythonAttrs (
-    if prev.lib.versionAtLeast prev.yt-dlp.version newerVer
-    then overrides-plugins
-    else overrides-fresh-plugins
+  stale = !prev.lib.versionAtLeast prev.yt-dlp.version newerVer;
+  yt-dlp-base =
+    if stale
+    then prev.yt-dlp.override { python3Packages = python3Packages-ejs; }
+    else prev.yt-dlp;
+  yt-dlp = yt-dlp-base.overridePythonAttrs (
+    if stale then overrides-fresh-plugins else overrides-plugins
   );
   bgutil-ytdlp-pot-provider = prev.python3Packages.buildPythonPackage rec {
     pname = "bgutil-ytdlp-pot-provider";
@@ -55,6 +71,7 @@ in
 {
   pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
     (_: pyPrev: {
+        inherit yt-dlp-ejs;
         yt-dlp = pyPrev.toPythonModule yt-dlp;
         #yt-dlp = builtins.trace yt-dlp pyPrev.toPythonModule (yt-dlp.override {
         #  python3Packages = pyFinal;
