@@ -20,6 +20,8 @@
     systems.url = "github:nix-systems/default";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
+    audio-cpp.url = "github:0xShug0/audio.cpp";
+    audio-cpp.inputs.nixpkgs.follows = "nixpkgs";
 
     openwrt-imagebuilder.url = "github:astro/nix-openwrt-imagebuilder";
     openwrt-imagebuilder.inputs.nixpkgs.follows = "nixpkgs";
@@ -94,8 +96,10 @@
 
     gufo.url = "github:gufo-org/gufo";
     gufo.inputs.nixpkgs.follows = "nixpkgs";
+    gufo.inputs.audio-cpp.follows = "audio-cpp";
     mbufo.url = "github:t184256/MBufo/v1.1.0-fix-nix-build";
     mbufo.inputs.nixpkgs.follows = "nixpkgs";
+    mbufo.inputs.audio-cpp.follows = "audio-cpp";
 
     paseo.url = "github:getpaseo/paseo/v0.20.3";
     paseo.inputs.nixpkgs.follows = "nixpkgs";

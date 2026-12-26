@@ -26,37 +26,15 @@
     "audio-cpp": {
       "inputs": {
         "nixpkgs": [
-          "gufo",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1789940897,
-        "narHash": "sha256-+9tVcd+0TkDxg7JRU7M06Lvm20sXEbuerm62uhm6JKA=",
+        "lastModified": 1798235840,
+        "narHash": "sha256-PiBHSZlANcIdafrkShetvA6NhTL8s5rbkrHgeoTDOaw=",
         "owner": "0xShug0",
         "repo": "audio.cpp",
-        "rev": "e3de8e3f3cbfac55ffa58df71426c41550a8598b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "0xShug0",
-        "repo": "audio.cpp",
-        "type": "github"
-      }
-    },
-    "audio-cpp_2": {
-      "inputs": {
-        "nixpkgs": [
-          "mbufo",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1789940897,
-        "narHash": "sha256-+9tVcd+0TkDxg7JRU7M06Lvm20sXEbuerm62uhm6JKA=",
-        "owner": "0xShug0",
-        "repo": "audio.cpp",
-        "rev": "e3de8e3f3cbfac55ffa58df71426c41550a8598b",
+        "rev": "fb424f2d0447c841ee611a2757c611a651695c52",
         "type": "github"
       },
       "original": {
@@ -259,7 +237,9 @@
     },
     "gufo": {
       "inputs": {
-        "audio-cpp": "audio-cpp",
+        "audio-cpp": [
+          "audio-cpp"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -461,7 +441,9 @@
     },
     "mbufo": {
       "inputs": {
-        "audio-cpp": "audio-cpp_2",
+        "audio-cpp": [
+          "audio-cpp"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -797,6 +779,7 @@
     "root": {
       "inputs": {
         "alacritty-autoresizing": "alacritty-autoresizing",
+        "audio-cpp": "audio-cpp",
         "autosync-voice": "autosync-voice",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
