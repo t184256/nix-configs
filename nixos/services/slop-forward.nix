@@ -268,6 +268,9 @@ in
       # `Authorization: Bearer ...` / `X-Bridge-Token`
       "pi.slop.unboiled.info" =  # belt and suspenders
         mkForward "http://192.168.99.53:8787" { proxyWebsockets = true; } {};
+      # searxng
+      "search.slop.unboiled.info" =
+        mkForward "http://192.168.99.21:11534" {} {};
     };
   };
 

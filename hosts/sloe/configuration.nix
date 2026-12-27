@@ -13,6 +13,7 @@ _:
     ../../nixos/services/git.nix
     ../../nixos/services/mail.nix
     ../../nixos/services/nebula ../../nixos/services/nebula/2024.nix
+    ../../nixos/services/searxng.nix
     ../../nixos/services/short.nix
     ../../nixos/services/syncthing.nix
     ../../nixos/services/www-bare.nix
