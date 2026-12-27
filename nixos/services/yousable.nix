@@ -1,8 +1,10 @@
-{ pkgs, inputs, ... }:
+{ pkgs, lib, inputs, ... }:
 
 let
   cred = "config:/mnt/storage/secrets/yousable";
-  svcExtra = {
+  svcExtra = unit: {
+    environment.YOUSABLE_CONFIG =
+      lib.mkForce "/run/credentials/${unit}/config";
     serviceConfig = { Type = "exec"; LoadCredential = cred; };
     wantedBy = [ "mnt-storage.target" ];
     partOf = [ "mnt-storage.target" ];
@@ -29,9 +31,9 @@ in
     };
   };
   systemd.services = {
-    yousable-crawler = svcExtra;
-    yousable-downloader = svcExtra;
-    yousable-server = svcExtra;
+    yousable-crawler = svcExtra "yousable-crawler.service";
+    yousable-downloader = svcExtra "yousable-downloader.service";
+    yousable-server = svcExtra "yousable-server.service";
 
     yousable-preconfigure = {
       requires = [ "mnt-storage.mount" ];
