@@ -6,6 +6,17 @@ _:
 
     settings = {
       search.formats = [ "html" "json" ];  # json is what pi-web-access consumes
+      # keyless engines that are otherwise disabled by default
+      engines = [
+        { name = "seznam"; disabled = false; }
+        { name = "yahoo"; disabled = false; }
+        { name = "bing"; disabled = false; }
+        # categories overridden since the extension doesn't send a category
+        { name = "hackernews"; disabled = false;
+          categories = [ "general" "it" ]; }
+        { name = "nixos wiki"; disabled = false;
+          categories = [ "general" "it" "software wikis" ]; }
+      ];
       server = {
         # direct bind on the nebula tunnel, no public interface
         bind_address = "192.168.99.21";

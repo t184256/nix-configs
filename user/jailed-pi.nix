@@ -237,7 +237,6 @@ let
   });
   modelsJson = pkgs.writeText "models.json" modelsRaw;
   settingsJson = pkgs.writeText "settings.json" settingsRaw;
-  # TODO: try searxng (keyless, self-hosted, downsides unresearched)
   # TODO: try crawl4ai/firecrawl for JS-only pages? (self-hosted renderers)
   # TODO: add lightpanda + a skill for it. nix packaging is unofficial
   # TODO: far-fetched/heavy, but screenshotting from browsers. agent-browser?
@@ -245,8 +244,9 @@ let
     (builtins.toJSON {
       #workflow = "auto-summary";  # summarize via mini, no curator browser
       #summaryModel = "litellm/mini:low";
+      searxngBaseUrl = "https://search.slop.unboiled.info";
       searchRouting = {
-        providers = [ "exa" "duckduckgo" ];  # fall back to ddg if exa fails
+        providers = [ "searxng" "exa" "duckduckgo" ];
         fallbackOn = [
           "unsupported" "transient" "quota" "network" "invalid-response"
         ];
@@ -530,7 +530,7 @@ let
     };
     enableNix = true;
     enableGitWorktrees = true;  # bind the shared .git rw
-    fwdEnv = [ "LLAMA_KEY" ];  # wrapper always sets it
+    fwdEnv = [ "LLAMA_KEY" "SEARXNG_API_KEY" ];  # wrapper always sets both
     extraPkgs = with pkgs; [
       piExtended
       gh xxd gnutar xz zstd cpio patch util-linux hostname procps
@@ -546,6 +546,7 @@ let
   jailed-pi = pkgs.writeShellScriptBin "jailed-pi" ''
     set -Eeuo pipefail; shopt -s inherit_errexit
     export LLAMA_KEY=$(cat /mnt/secrets/llm)
+    export SEARXNG_API_KEY="$LLAMA_KEY"
     exec ${jailedPi}/bin/jailed-pi "$@"
   '';
 

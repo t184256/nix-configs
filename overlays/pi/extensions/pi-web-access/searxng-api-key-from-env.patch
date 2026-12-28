@@ -1,0 +1,18 @@
+diff --git a/searxng.ts b/searxng.ts
+index 1b83598..2b543dd 100644
+--- a/searxng.ts
++++ b/searxng.ts
+@@ -97,7 +97,12 @@ function normalizeHeaders(value: unknown): Record<string, string> {
+ }
+ 
+ function getConfiguredHeaders(): Record<string, string> {
+-	return normalizeHeaders(loadConfig().searxngHeaders);
++	const headers = normalizeHeaders(loadConfig().searxngHeaders);
++	const apiKey = process.env.SEARXNG_API_KEY;
++	if (typeof apiKey === "string" && apiKey.trim()
++		&& !Object.keys(headers).some(name => name.toLowerCase() === "authorization"))
++		headers.Authorization = `Bearer ${apiKey.trim()}`;
++	return headers;
+ }
+ 
+ function mergeDefaultHeaders(configured: Record<string, string>): Record<string, string> {

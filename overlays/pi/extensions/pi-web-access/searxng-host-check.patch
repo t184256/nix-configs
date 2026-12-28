@@ -1,0 +1,36 @@
+diff --git a/searxng.ts b/searxng.ts
+index 1b83598..ccc40cc 100644
+--- a/searxng.ts
++++ b/searxng.ts
+@@ -111,6 +111,10 @@ function mergeDefaultHeaders(configured: Record<string, string>): Record<string,
+ 	return headers;
+ }
+ 
++function isAllowedSearXngHost(hostname: string): boolean {
++	return hostMatchesDomain(hostname, "unboiled.info");
++}
++
+ function requireBaseUrl(): string {
+ 	const baseUrl = getBaseUrl();
+ 	if (!baseUrl) {
+@@ -120,6 +124,12 @@ function requireBaseUrl(): string {
+ 			"  2. Set SEARXNG_BASE_URL to an HTTP(S) URL",
+ 		);
+ 	}
++	const host = new URL(baseUrl).hostname;
++	if (!isAllowedSearXngHost(host)) {
++		throw new Error(
++			`SearXNG base URL hostname "${host}" must end in "unboiled.info"`,
++		);
++	}
+ 	return baseUrl;
+ }
+ 
+@@ -170,6 +180,7 @@ function mapTimeRange(recencyFilter: SearchOptions["recencyFilter"]): string | n
+ export function isSearXNGAvailable(): boolean {
+ 	const baseUrl = getBaseUrl();
+ 	if (baseUrl === null) return false;
++	if (!isAllowedSearXngHost(new URL(baseUrl).hostname)) return false;
+ 	loadSsrfConfig();
+ 	return true;
+ }
