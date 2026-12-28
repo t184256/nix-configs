@@ -1,0 +1,48 @@
+diff --git a/index.ts b/index.ts
+index 4c23256..5354bef 100644
+--- a/index.ts
++++ b/index.ts
+@@ -1452,7 +1452,7 @@ export default function (pi: ExtensionAPI) {
+ 			includeContent: Type.Optional(Type.Boolean({ description: "Also fetch full page content" })),
+ 			recencyFilter: Type.Optional(StringEnum(["day", "week", "month", "year"])),
+ 			domainFilter: Type.Optional(Type.Array(Type.String(), { description: "Prefix - to exclude" })),
+-			category: Type.Optional(Type.String({ description: "Exa only, e.g. news" })),
++			category: Type.Optional(Type.String({ description: "Searxng categories (comma-separated: general, images, videos, news, map, music, it, science, files, social media)" })),
+ 			...(modelProviders.length > 0 ? { model: Type.Optional(Type.String({ description: `Model ID; needs provider ${modelProviders.join(", ")}` })) } : {}) as { model: TOptional<TString> },
+ 			provider: Type.Optional(Type.String({ description: providerDescription })),
+ 			workflow: Type.Optional(
+diff --git a/mcp-tool-definitions.ts b/mcp-tool-definitions.ts
+index 583054f..06d8576 100644
+--- a/mcp-tool-definitions.ts
++++ b/mcp-tool-definitions.ts
+@@ -57,7 +57,7 @@ export const MCP_TOOL_DEFINITIONS: readonly McpToolDefinition[] = [
+ 			includeContent: Type.Optional(Type.Boolean({ description: "Also fetch full page content" })),
+ 			recencyFilter: Type.Optional(recencySchema),
+ 			domainFilter: Type.Optional(domainFilterSchema),
+-			category: Type.Optional(Type.String({ description: "Exa only, e.g. news" })),
++			category: Type.Optional(Type.String({ description: "Searxng categories (comma-separated: general, images, videos, news, map, music, it, science, files, social media)" })),
+ 			provider: Type.Optional(providerSchema),
+ 			proxy: Type.Optional(proxySchema),
+ 		}, { additionalProperties: false }),
+diff --git a/searxng.ts b/searxng.ts
+index 1b83598..9242820 100644
+--- a/searxng.ts
++++ b/searxng.ts
+@@ -174,7 +174,7 @@ export function isSearXNGAvailable(): boolean {
+ 	return true;
+ }
+ 
+-export async function searchWithSearXNG(query: string, options: SearchOptions = {}): Promise<SearchResponse> {
++export async function searchWithSearXNG(query: string, options: SearchOptions & { category?: string } = {}): Promise<SearchResponse> {
+ 	const baseUrl = requireBaseUrl();
+ 	const numResults = normalizeSearchResultCount(options.numResults);
+ 	const filters = normalizeDomainFilters(options.domainFilter);
+@@ -184,6 +184,8 @@ export async function searchWithSearXNG(query: string, options: SearchOptions =
+ 	url.searchParams.set("format", "json");
+ 	const timeRange = mapTimeRange(options.recencyFilter);
+ 	if (timeRange) url.searchParams.set("time_range", timeRange);
++	const categories = options.category?.trim();
++	if (categories) url.searchParams.set("categories", categories);
+ 	const activityId = activityMonitor.logStart({ type: "api", query: searchQuery });
+ 
+ 	try {

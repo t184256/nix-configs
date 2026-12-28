@@ -16,6 +16,7 @@ final: prev: {
     patches = [
       ./seven-queries.patch
       ./ten-results.patch  # depends on seven-queries.patch
+      ./searxng-categories.patch
     ];
     dontNpmBuild = true;
     passthru.piEntry = "lib/node_modules/pi-web-access";
