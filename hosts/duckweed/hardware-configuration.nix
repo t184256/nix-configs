@@ -14,6 +14,8 @@
     fsType = "ext4";
     neededForBoot = true;
   };
+  swapDevices = [ { device = "/mnt/persist/swapfile"; size = 512; } ];
+
   fileSystems."/nix" = {
     device = "/mnt/persist/nix";
     fsType = "none";
