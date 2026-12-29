@@ -1,7 +1,7 @@
 From 45b482d708c1d027cede741cbce9c42d2eaa6fca Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 9 Dec 2026 00:42:20 +0100
-Subject: [PATCH 28/32] modes/interactive/components/branch-summary-message: de-pad
+Subject: [PATCH 28/33] modes/interactive/components/branch-summary-message: de-pad
 
 ---
  .../src/modes/interactive/components/branch-summary-message.ts  | 2 +-

@@ -1,7 +1,7 @@
 From ef0c3f730851668414f6b1fbdda095aa31f958cb Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 9 Dec 2026 00:42:13 +0100
-Subject: [PATCH 26/32] modes/interactive/components/compaction-summary-message:
+Subject: [PATCH 26/33] modes/interactive/components/compaction-summary-message:
  de-pad
 
 ---

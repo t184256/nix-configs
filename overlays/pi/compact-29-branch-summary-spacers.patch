@@ -1,7 +1,7 @@
 From 4dbbce35189e3e261541d34d9513dae3d749dcbb Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 9 Dec 2026 00:42:47 +0100
-Subject: [PATCH 29/32] modes/interactive/components/branch-summary-message: remove
+Subject: [PATCH 29/33] modes/interactive/components/branch-summary-message: remove
  spacer
 
 ---

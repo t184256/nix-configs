@@ -1,7 +1,7 @@
 From eb2710cc134edbb6b9551e77c68fa1c2bd6fa975 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Tue, 29 Dec 2026 22:08:20 +0100
-Subject: [PATCH] modes/interactive/components/compacted-history-notice: depad,
+Subject: [PATCH 33/33] modes/interactive/components/compacted-history-notice:
  drop spacers
 ---
  .../modes/interactive/components/compacted-history-notice.ts | 5 ++---

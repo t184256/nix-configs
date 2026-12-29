@@ -1,7 +1,7 @@
 From 5f97d9586e28a794532d64c6f200f19a2746c746 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 9 Dec 2026 00:42:17 +0100
-Subject: [PATCH 27/32] modes/interactive/components/compaction-summary-message:
+Subject: [PATCH 27/33] modes/interactive/components/compaction-summary-message:
  de-spacer
 
 Drop the spacer between the [compaction] label and content.

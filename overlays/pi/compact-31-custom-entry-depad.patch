@@ -1,7 +1,7 @@
 From c61a286089ba17f358c6b1e30e72e4b37551b9f8 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 9 Dec 2026 00:42:56 +0100
-Subject: [PATCH 31/32] modes/interactive/components/custom-entry: de-pad
+Subject: [PATCH 31/33] modes/interactive/components/custom-entry: de-pad
 
 Drop the error fallback box vertical padding.
 ---
