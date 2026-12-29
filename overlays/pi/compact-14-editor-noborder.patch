@@ -8,10 +8,10 @@ Subject: [PATCH 14/32] tui: remove editor borders
  1 file changed, 10 insertions(+), 6 deletions(-)
 
 diff --git a/packages/tui/src/components/editor.ts b/packages/tui/src/components/editor.ts
-index 5d453e3cd..aae0d08df 100644
+index 5fa61b3dd1..1e46b5fde0 100644
 --- a/packages/tui/src/components/editor.ts
 +++ b/packages/tui/src/components/editor.ts
-@@ -509,13 +509,15 @@ export class Editor implements Component, Focusable {
+@@ -561,13 +561,15 @@ export class Editor implements Component, Focusable {
  	}
  
  	protected renderTopBorder(width: number, hiddenLineCount: number): string {
@@ -31,7 +31,7 @@ index 5d453e3cd..aae0d08df 100644
  	}
  
  	render(width: number): string[] {
-@@ -561,7 +563,8 @@ export class Editor implements Component, Focusable {
+@@ -617,7 +619,8 @@ export class Editor implements Component, Focusable {
  		const rightPadding = leftPadding;
  
  		// Render top border (with scroll indicator if scrolled down)
@@ -41,10 +41,10 @@ index 5d453e3cd..aae0d08df 100644
  
  		// Render each visible layout line
  		// Emit hardware cursor marker when focused so TUI can position the
-@@ -613,7 +616,8 @@ export class Editor implements Component, Focusable {
+@@ -669,7 +672,8 @@ export class Editor implements Component, Focusable {
  
  		// Render bottom border (with scroll indicator if more content below)
- 		const linesBelow = layoutLines.length - (this.scrollOffset + visibleLines.length);
+ 		const linesBelow = rowCount - (this.scrollOffset + visibleLines.length);
 -		result.push(this.renderBottomBorder(width, linesBelow));
 +		const bottomBorder = this.renderBottomBorder(width, linesBelow);
 +		if (bottomBorder !== "") result.push(bottomBorder);
@@ -52,5 +52,5 @@ index 5d453e3cd..aae0d08df 100644
  		// Add autocomplete list if active
  		this.renderedAutocompleteHeight = 0;
 -- 
-2.55.0
+2.56.1
 
