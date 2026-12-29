@@ -1,7 +1,7 @@
 From c03955a63217402490e4482e25216887bb2719c1 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Tue, 18 Aug 2026 22:04:22 +0000
-Subject: [PATCH 26/26] tui, modes/interactive: add "away" fullscreen scrollbar
+Subject: [PATCH] tui, modes/interactive: add "away" fullscreen scrollbar
  mode
 
 ---
@@ -15,10 +15,10 @@ Subject: [PATCH 26/26] tui, modes/interactive: add "away" fullscreen scrollbar
  7 files changed, 12 insertions(+), 7 deletions(-)
 
 diff --git a/packages/coding-agent/docs/settings.md b/packages/coding-agent/docs/settings.md
-index 058736f0c..153d2abc4 100644
+index 1458270e4e..f9ad9c4c0f 100644
 --- a/packages/coding-agent/docs/settings.md
 +++ b/packages/coding-agent/docs/settings.md
-@@ -96,7 +96,7 @@ See [Compaction Reference](compaction.md) for trigger, summarization, and valida
+@@ -99,7 +99,7 @@ See [Compaction Reference](compaction.md) for trigger, summarization, and valida
  | `quietStartup` | boolean \| `"header"` | `false` | `true` hides the startup header and loaded-resource listing. `"header"` keeps the header (version and key hints) but hides the model scope line and loaded-resource listing. |
  | `tuiMode` | `"regular" \| "fullscreen"` | `"fullscreen"` | Interactive terminal UI mode. |
  | `fullscreenExitOutput` | `"transcript" \| "resume-hint"` | `"transcript"` | Output printed when fullscreen mode exits. |
@@ -28,10 +28,10 @@ index 058736f0c..153d2abc4 100644
  | `fullscreenWheelScrollLines` | `"auto"` \| number | `"auto"` | Lines per mouse-wheel event in fullscreen mode, from 1 to 100. `"auto"` moves one line per event in local macOS terminals, which already accelerate wheel and trackpad input; elsewhere, and over SSH, it speeds up fast wheel spins to at most 6 lines per event. Alt+wheel moves five times as far. |
  | `editorPaddingX` | number | `0` | Horizontal editor padding from 0 to 3 cells. |
 diff --git a/packages/coding-agent/schemas/settings.schema.json b/packages/coding-agent/schemas/settings.schema.json
-index 4d6c23a6d..f19ac36f1 100644
+index ef15f37974..bd76a4a679 100644
 --- a/packages/coding-agent/schemas/settings.schema.json
 +++ b/packages/coding-agent/schemas/settings.schema.json
-@@ -720,6 +720,10 @@
+@@ -760,6 +760,10 @@
            "type": "string",
            "const": "always"
          },
@@ -43,10 +43,10 @@ index 4d6c23a6d..f19ac36f1 100644
            "type": "string",
            "const": "hidden"
 diff --git a/packages/coding-agent/src/core/settings-manager.ts b/packages/coding-agent/src/core/settings-manager.ts
-index ad8b82c9e..7276ff7b0 100644
+index e91adfbb05..12001a3fa8 100644
 --- a/packages/coding-agent/src/core/settings-manager.ts
 +++ b/packages/coding-agent/src/core/settings-manager.ts
-@@ -1277,7 +1277,7 @@ export class SettingsManager {
+@@ -1296,7 +1296,7 @@ export class SettingsManager {
  
  	getFullscreenScrollbar(): ScrollViewScrollbar {
  		const mode = this.settings.fullscreenScrollbar;
@@ -56,10 +56,10 @@ index ad8b82c9e..7276ff7b0 100644
  
  	setFullscreenScrollbar(mode: ScrollViewScrollbar): void {
 diff --git a/packages/coding-agent/src/core/settings-schema.ts b/packages/coding-agent/src/core/settings-schema.ts
-index b17bab563..e0a00ea50 100644
+index 4929b270ab..edc2465d7c 100644
 --- a/packages/coding-agent/src/core/settings-schema.ts
 +++ b/packages/coding-agent/src/core/settings-schema.ts
-@@ -423,7 +423,7 @@ export const SettingsSchema = Type.Object(
+@@ -455,7 +455,7 @@ export const SettingsSchema = Type.Object(
  			}),
  		),
  		fullscreenScrollbar: Type.Optional(
@@ -69,10 +69,10 @@ index b17bab563..e0a00ea50 100644
  				default: SETTINGS_DEFAULTS.fullscreenScrollbar,
  			}),
 diff --git a/packages/coding-agent/src/modes/interactive/components/settings-selector.ts b/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
-index e0cca789f..d25eea146 100644
+index 7a6b4f69d3..98acbc7f89 100644
 --- a/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
 +++ b/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
-@@ -734,7 +734,7 @@ export class SettingsSelectorComponent extends Container {
+@@ -779,7 +779,7 @@ export class SettingsSelectorComponent extends Container {
  				label: "Fullscreen scrollbar",
  				description: "Scrollbar behavior in fullscreen mode; has no effect in regular mode",
  				currentValue: config.fullscreenScrollbar,
@@ -82,10 +82,10 @@ index e0cca789f..d25eea146 100644
  			{
  				id: "fullscreen-copy-on-select",
 diff --git a/packages/coding-agent/test/settings-selector.test.ts b/packages/coding-agent/test/settings-selector.test.ts
-index 35b9bfe23..6467ec9b0 100644
+index ff2280715d..0549a53bcd 100644
 --- a/packages/coding-agent/test/settings-selector.test.ts
 +++ b/packages/coding-agent/test/settings-selector.test.ts
-@@ -54,8 +54,8 @@ describe("SettingsSelectorComponent", () => {
+@@ -55,8 +55,8 @@ describe("SettingsSelectorComponent", () => {
  
  		cycle("Fullscreen exit output", 2);
  		expect(onExitOutputChange.mock.calls.flat()).toEqual(["resume-hint", "transcript"]);
@@ -97,19 +97,19 @@ index 35b9bfe23..6467ec9b0 100644
  		expect(onCopyOnSelectChange.mock.calls.flat()).toEqual([false, true]);
  		// #9758: custom values from settings.json stay in the cycle.
 diff --git a/packages/tui/src/components/scroll-view.ts b/packages/tui/src/components/scroll-view.ts
-index b8f8a51ff..ab3018850 100644
+index 594561386e..bd913cbbeb 100644
 --- a/packages/tui/src/components/scroll-view.ts
 +++ b/packages/tui/src/components/scroll-view.ts
 @@ -1,7 +1,7 @@
  import { LAYOUT_NODE, type ScrollLayoutNode } from "../layout-node.ts";
- import { type Component, Container } from "../tui.ts";
+ import { type ChildLines, type ChildLinesAnchor, type Component, Container, getRenderedChildLines } from "../tui.ts";
  
 -export type ScrollViewScrollbar = "hidden" | "auto" | "always";
 +export type ScrollViewScrollbar = "hidden" | "auto" | "always" | "away";
  
  export interface ScrollViewOptions {
  	axis?: "vertical";
-@@ -73,6 +73,7 @@ export class ScrollView extends Container {
+@@ -86,6 +86,7 @@ export class ScrollView extends Container {
  
  	get isScrollbarVisible(): boolean {
  		if (this.scrollbar === "always") return this.currentViewportHeight > 0;
@@ -118,5 +118,5 @@ index b8f8a51ff..ab3018850 100644
  			this.scrollbar === "auto" && this.contentHeight > this.currentViewportHeight && this.transientScrollbarVisible
  		);
 -- 
-2.55.0
+2.56.1
 

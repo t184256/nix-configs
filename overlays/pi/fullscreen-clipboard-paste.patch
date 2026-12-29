@@ -1,7 +1,7 @@
 From e8f9753ed017f69e1e6282a6b4d1c7a7b29a2497 Mon Sep 17 00:00:00 2001
 From: Alexander Sosedkin <monk@unboiled.info>
 Date: Wed, 2 Sep 2026 14:45:39 +0000
-Subject: [PATCH 25/26] tui, modes/interactive: middle-click paste and terminal clipboard fallback
+Subject: [PATCH] tui, modes/interactive: middle-click paste and terminal clipboard fallback
  terminal
 
 ---

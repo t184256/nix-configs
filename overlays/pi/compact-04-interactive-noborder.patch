@@ -9,18 +9,18 @@ Subject: [PATCH 04/32] modes/interactive/interactive-mode: remove
  1 file changed, 15 insertions(+), 17 deletions(-)
 
 diff --git a/packages/coding-agent/src/modes/interactive/interactive-mode.ts b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
-index 34594a79d..7d59a35ea 100644
+index 5675d9b1f9..16c0af459c 100644
 --- a/packages/coding-agent/src/modes/interactive/interactive-mode.ts
 +++ b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
-@@ -152,7 +152,6 @@ import { CompactionSummaryMessageComponent } from "./components/compaction-summa
+@@ -160,7 +160,6 @@ import { CompactionSummaryMessageComponent } from "./components/compaction-summa
  import { CustomEditor } from "./components/custom-editor.ts";
  import { CustomEntryComponent } from "./components/custom-entry.ts";
  import { CustomMessageComponent } from "./components/custom-message.ts";
 -import { DynamicBorder } from "./components/dynamic-border.ts";
  import { EarendilAnnouncementComponent } from "./components/earendil-announcement.ts";
- import { playArmin3d, playPiLogo3d } from "./components/easter-egg-3d.lazy.ts";
+ import { playArmin3d, playPiLogo3d, playRadius3d } from "./components/easter-egg-3d.lazy.ts";
  import { ExtensionEditorComponent } from "./components/extension-editor.ts";
-@@ -931,7 +930,7 @@ export class InteractiveMode {
+@@ -1001,7 +1000,7 @@ export class InteractiveMode {
  		if (this.chatContainer.children.length > 0) {
  			// no spacer
  		}
@@ -29,7 +29,7 @@ index 34594a79d..7d59a35ea 100644
  		if (this.changelogMarkdown) {
  			if (this.settingsManager.getCollapseChangelog()) {
  				const versionMatch = this.changelogMarkdown.match(/##\s+\[?(\d+\.\d+\.\d+)\]?/);
-@@ -964,7 +963,7 @@ export class InteractiveMode {
+@@ -1034,7 +1033,7 @@ export class InteractiveMode {
  				// no spacer
  			}
  		}
@@ -38,7 +38,7 @@ index 34594a79d..7d59a35ea 100644
  	}
  
  	private mountInteractiveTui(tui: TuiMainScreen | TuiAltScreen, components: readonly Component[]): void {
-@@ -4879,19 +4878,19 @@ export class InteractiveMode {
+@@ -5011,19 +5010,19 @@ export class InteractiveMode {
  		const note = release.note?.trim();
  
  		// no spacer
@@ -61,7 +61,7 @@ index 34594a79d..7d59a35ea 100644
  		this.ui.requestRender();
  	}
  
-@@ -4902,16 +4901,16 @@ export class InteractiveMode {
+@@ -5034,16 +5033,16 @@ export class InteractiveMode {
  		const packageLines = packages.map((pkg) => `- ${pkg}`).join("\n");
  
  		// no spacer
@@ -81,7 +81,7 @@ index 34594a79d..7d59a35ea 100644
  		this.ui.requestRender();
  	}
  
-@@ -6675,18 +6674,17 @@ export class InteractiveMode {
+@@ -6857,18 +6856,17 @@ export class InteractiveMode {
  		this.resetExtensionUI();
  
  		const reloadBox = new Container();
@@ -103,7 +103,7 @@ index 34594a79d..7d59a35ea 100644
  
  		const previousEditor = this.editor;
  		this.editorContainer.clear();
-@@ -7022,11 +7020,11 @@ export class InteractiveMode {
+@@ -7208,11 +7206,11 @@ export class InteractiveMode {
  				: "No changelog entries found.";
  
  		// no spacer
@@ -117,7 +117,7 @@ index 34594a79d..7d59a35ea 100644
  		this.ui.requestRender();
  	}
  
-@@ -7153,11 +7151,11 @@ export class InteractiveMode {
+@@ -7341,11 +7339,11 @@ export class InteractiveMode {
  		}
  
  		// no spacer
@@ -132,5 +132,5 @@ index 34594a79d..7d59a35ea 100644
  	}
  
 -- 
-2.55.0
+2.56.1
 

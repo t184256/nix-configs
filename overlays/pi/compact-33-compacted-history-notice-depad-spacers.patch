@@ -1,0 +1,57 @@
+From eb2710cc134edbb6b9551e77c68fa1c2bd6fa975 Mon Sep 17 00:00:00 2001
+From: Alexander Sosedkin <monk@unboiled.info>
+Date: Tue, 29 Dec 2026 22:08:20 +0100
+Subject: [PATCH] modes/interactive/components/compacted-history-notice: depad,
+ drop spacers
+---
+ .../modes/interactive/components/compacted-history-notice.ts | 5 ++---
+ .../coding-agent/src/modes/interactive/interactive-mode.ts   | 3 ---
+ 2 files changed, 2 insertions(+), 6 deletions(-)
+
+diff --git a/packages/coding-agent/src/modes/interactive/components/compacted-history-notice.ts b/packages/coding-agent/src/modes/interactive/components/compacted-history-notice.ts
+index eece3b491b..4e0cd702d4 100644
+--- a/packages/coding-agent/src/modes/interactive/components/compacted-history-notice.ts
++++ b/packages/coding-agent/src/modes/interactive/components/compacted-history-notice.ts
+@@ -1,4 +1,4 @@
+-import { Box, Spacer } from "@earendil-works/pi-tui";
++import { Box } from "@earendil-works/pi-tui";
+ import { theme } from "../theme/theme.ts";
+ import { ThemedText } from "./themed-text.ts";
+ 
+@@ -8,12 +8,11 @@ import { ThemedText } from "./themed-text.ts";
+  */
+ export class CompactedHistoryNoticeComponent extends Box {
+ 	constructor(tokensBefore: number, outputPad = 1) {
+-		super(outputPad, 1, (t) => theme.bg("customMessageBg", t));
++		super(outputPad, 0, (t) => theme.bg("customMessageBg", t));
+ 		const tokens = tokensBefore.toLocaleString();
+ 		this.addChild(
+ 			new ThemedText(() => theme.fg("customMessageLabel", "\x1b[1m[earlier messages compacted]\x1b[22m"), 0, 0),
+ 		);
+-		this.addChild(new Spacer(1));
+ 		this.addChild(
+ 			new ThemedText(
+ 				() =>
+diff --git a/packages/coding-agent/src/modes/interactive/interactive-mode.ts b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
+index 16c0af459c..6ca2eb2f47 100644
+--- a/packages/coding-agent/src/modes/interactive/interactive-mode.ts
++++ b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
+@@ -4439,15 +4439,12 @@ export class InteractiveMode {
+ 	 * not say history is missing. A full render needs no notice: the summary itself comes first.
+ 	 */
+ 	private renderKeptEntriesBelowNotice(entries: SessionEntry[], tokensBefore: number): void {
+-		const spacer = new Spacer(1);
+ 		const notice = new CompactedHistoryNoticeComponent(tokensBefore, this.outputPad);
+-		this.chatContainer.addChild(spacer);
+ 		this.chatContainer.addChild(notice);
+ 		this.renderSessionEntries(entries);
+ 		// Kept entries can render nothing (none kept, or only context edits): the summary then
+ 		// comes right after, and the notice would only repeat it.
+ 		if (this.chatContainer.children.at(-1) === notice) {
+-			this.chatContainer.removeChild(spacer);
+ 			this.chatContainer.removeChild(notice);
+ 		}
+ 	}
+-- 
+2.56.1
+

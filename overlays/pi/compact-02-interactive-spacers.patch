@@ -5,14 +5,22 @@ Subject: [PATCH 02/32] modes/interactive/interactive-mode: remove
  spacers
 
 ---
- .../src/modes/interactive/interactive-mode.ts | 108 +++++++++---------
- 1 file changed, 51 insertions(+), 57 deletions(-)
+ .../src/modes/interactive/interactive-mode.ts | 109 ++++++++----------
+ 1 file changed, 51 insertions(+), 58 deletions(-)
 
 diff --git a/packages/coding-agent/src/modes/interactive/interactive-mode.ts b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
-index 369109efda..a7db8e147d 100644
+index 369109efda..e98b2bb8b9 100644
 --- a/packages/coding-agent/src/modes/interactive/interactive-mode.ts
 +++ b/packages/coding-agent/src/modes/interactive/interactive-mode.ts
-@@ -631,7 +631,6 @@ export class InteractiveMode {
+@@ -42,7 +42,6 @@ import {
+ 	hyperlink,
+ 	Markdown,
+ 	matchesKey,
+-	Spacer,
+ 	setCapabilityOverrides,
+ 	setKeybindings,
+ 	type Terminal,
+@@ -631,7 +630,6 @@ export class InteractiveMode {
  	private anthropicSubscriptionWarningShown = false;
  
  	// Status line tracking (for mutating immediately-sequential status updates)
@@ -20,7 +28,7 @@ index 369109efda..a7db8e147d 100644
  	private lastStatusText: ThemedText | undefined = undefined;
  	private lastStatusMessage = "";
  	private managedToolStatusStarted = false;
-@@ -1001,7 +1000,7 @@ export class InteractiveMode {
+@@ -1001,7 +999,7 @@ export class InteractiveMode {
  		}
  
  		if (this.chatContainer.children.length > 0) {
@@ -29,7 +37,7 @@ index 369109efda..a7db8e147d 100644
  		}
  		this.chatContainer.addChild(new DynamicBorder());
  		if (this.changelogMarkdown) {
-@@ -1012,14 +1011,14 @@ export class InteractiveMode {
+@@ -1012,14 +1010,14 @@ export class InteractiveMode {
  				this.chatContainer.addChild(new Text(condensedText, 1, 0));
  			} else {
  				this.chatContainer.addChild(new ThemedText(() => theme.bold(theme.fg("accent", "What's New")), 1, 0));
@@ -47,7 +55,7 @@ index 369109efda..a7db8e147d 100644
  			}
  			if (this.settingsManager.getCollapseChangelog()) {
  				const condensedText = this.extensionChangelogUpdates
-@@ -1030,10 +1029,10 @@ export class InteractiveMode {
+@@ -1030,10 +1028,10 @@ export class InteractiveMode {
  				this.chatContainer.addChild(
  					new ThemedText(() => theme.bold(theme.fg("accent", "Extension Updates")), 1, 0),
  				);
@@ -60,7 +68,7 @@ index 369109efda..a7db8e147d 100644
  			}
  		}
  		this.chatContainer.addChild(new DynamicBorder());
-@@ -1245,9 +1244,9 @@ export class InteractiveMode {
+@@ -1245,9 +1243,9 @@ export class InteractiveMode {
  			this.builtInHeader = header;
  
  			// Setup UI layout
@@ -72,7 +80,7 @@ index 369109efda..a7db8e147d 100644
  		} else {
  			// Minimal header when silenced
  			this.builtInHeader = new Text("", 0, 0);
-@@ -1654,7 +1653,7 @@ export class InteractiveMode {
+@@ -1654,7 +1652,7 @@ export class InteractiveMode {
  	private showFullscreenModelScopeNotice(): void {
  		if (!this.getModelScopeNotice()) return;
  		this.headerContainer.addChild(new ThemedText(() => this.getModelScopeNotice() ?? "", 1, 0));
@@ -81,7 +89,7 @@ index 369109efda..a7db8e147d 100644
  	}
  
  	private shouldShowStartupDetails(): boolean {
-@@ -2038,7 +2037,7 @@ export class InteractiveMode {
+@@ -2038,7 +2036,7 @@ export class InteractiveMode {
  				0,
  			);
  			this.loadedResourcesContainer.addChild(section);
@@ -90,7 +98,7 @@ index 369109efda..a7db8e147d 100644
  		};
  
  		const skillsResult = this.session.resourceLoader.getSkills();
-@@ -2083,7 +2082,7 @@ export class InteractiveMode {
+@@ -2083,7 +2081,7 @@ export class InteractiveMode {
  				...this.session.resourceLoader.getAgentsFiles().agentsFiles,
  			];
  			if (contextFiles.length > 0) {
@@ -99,7 +107,7 @@ index 369109efda..a7db8e147d 100644
  				const contextList = () =>
  					contextFiles.map((f) => theme.fg("dim", `  ${this.formatDisplayPath(f.path)}`)).join("\n");
  				const contextCompactList = () =>
-@@ -2150,7 +2149,7 @@ export class InteractiveMode {
+@@ -2150,7 +2148,7 @@ export class InteractiveMode {
  				this.loadedResourcesContainer.addChild(
  					new ThemedText(() => `${theme.fg("warning", "[Skill warnings]")}\n${warningLines()}`, 0, 0),
  				);
@@ -108,7 +116,7 @@ index 369109efda..a7db8e147d 100644
  			}
  
  			const promptDiagnostics = promptsResult.diagnostics;
-@@ -2159,7 +2158,7 @@ export class InteractiveMode {
+@@ -2159,7 +2157,7 @@ export class InteractiveMode {
  				this.loadedResourcesContainer.addChild(
  					new ThemedText(() => `${theme.fg("warning", "[Prompt conflicts]")}\n${warningLines()}`, 0, 0),
  				);
@@ -117,7 +125,7 @@ index 369109efda..a7db8e147d 100644
  			}
  
  			const extensionDiagnostics: ResourceDiagnostic[] = [];
-@@ -2183,7 +2182,7 @@ export class InteractiveMode {
+@@ -2183,7 +2181,7 @@ export class InteractiveMode {
  				this.loadedResourcesContainer.addChild(
  					new ThemedText(() => `${theme.fg("warning", "[Extension issues]")}\n${warningLines()}`, 0, 0),
  				);
@@ -126,7 +134,7 @@ index 369109efda..a7db8e147d 100644
  			}
  
  			const themeDiagnostics = themesResult.diagnostics;
-@@ -2192,7 +2191,7 @@ export class InteractiveMode {
+@@ -2192,7 +2190,7 @@ export class InteractiveMode {
  				this.loadedResourcesContainer.addChild(
  					new ThemedText(() => `${theme.fg("warning", "[Theme conflicts]")}\n${warningLines()}`, 0, 0),
  				);
@@ -135,7 +143,7 @@ index 369109efda..a7db8e147d 100644
  			}
  		}
  	}
-@@ -2765,13 +2764,13 @@ export class InteractiveMode {
+@@ -2765,13 +2763,13 @@ export class InteractiveMode {
  
  		if (widgets.size === 0) {
  			if (spacerWhenEmpty) {
@@ -151,7 +159,7 @@ index 369109efda..a7db8e147d 100644
  		}
  		for (const component of widgets.values()) {
  			container.addChild(component);
-@@ -4000,7 +3999,7 @@ export class InteractiveMode {
+@@ -4000,7 +3998,7 @@ export class InteractiveMode {
  					if (event.reason === "manual") {
  						this.showError(event.errorMessage);
  					} else {
@@ -160,7 +168,7 @@ index 369109efda..a7db8e147d 100644
  						const errorMessage = event.errorMessage;
  						this.chatContainer.addChild(new ThemedText(() => theme.fg("error", errorMessage), 1, 0));
  					}
-@@ -4085,13 +4084,12 @@ export class InteractiveMode {
+@@ -4085,13 +4083,12 @@ export class InteractiveMode {
  	/** Show a managed-tool status update in the chat. */
  	private showManagedToolStatus(status: ToolStatus): void {
  		if (!this.managedToolStatusStarted) {
@@ -176,7 +184,7 @@ index 369109efda..a7db8e147d 100644
  		this.lastStatusText = undefined;
  		this.ui.requestRender();
  	}
-@@ -4105,21 +4103,17 @@ export class InteractiveMode {
+@@ -4105,21 +4102,17 @@ export class InteractiveMode {
  	private showStatus(message: string): void {
  		const children = this.chatContainer.children;
  		const last = children.length > 0 ? children[children.length - 1] : undefined;
@@ -199,7 +207,7 @@ index 369109efda..a7db8e147d 100644
  		this.lastStatusText = text;
  		this.ui.requestRender();
  	}
-@@ -4190,7 +4184,7 @@ export class InteractiveMode {
+@@ -4190,7 +4183,7 @@ export class InteractiveMode {
  				break;
  			}
  			case "compactionSummary": {
@@ -208,7 +216,7 @@ index 369109efda..a7db8e147d 100644
  				const component = new CompactionSummaryMessageComponent(
  					message,
  					this.getMarkdownThemeWithSettings(),
-@@ -4204,7 +4198,7 @@ export class InteractiveMode {
+@@ -4204,7 +4197,7 @@ export class InteractiveMode {
  				break;
  			}
  			case "branchSummary": {
@@ -217,7 +225,7 @@ index 369109efda..a7db8e147d 100644
  				const component = new BranchSummaryMessageComponent(
  					message,
  					this.getMarkdownThemeWithSettings(),
-@@ -4223,7 +4217,7 @@ export class InteractiveMode {
+@@ -4223,7 +4216,7 @@ export class InteractiveMode {
  				const textContent = this.getUserMessageText(message);
  				if (textContent) {
  					if (this.chatContainer.children.length > 0) {
@@ -226,7 +234,7 @@ index 369109efda..a7db8e147d 100644
  					}
  					const skillBlock = parseSkillBlock(textContent);
  					if (skillBlock) {
-@@ -4240,7 +4234,7 @@ export class InteractiveMode {
+@@ -4240,7 +4233,7 @@ export class InteractiveMode {
  						this.chatContainer.addChild(component);
  						// Render user message separately if present
  						if (skillBlock.userMessage) {
@@ -235,7 +243,7 @@ index 369109efda..a7db8e147d 100644
  							const userComponent = new UserMessageComponent(
  								skillBlock.userMessage,
  								this.getMarkdownThemeWithSettings(),
-@@ -4437,7 +4431,7 @@ export class InteractiveMode {
+@@ -4437,7 +4430,7 @@ export class InteractiveMode {
  		const total = { cost: entry.usage.cost.total };
  		const component = new ThemedText(() => theme.fg("dim", formatCacheWarmingUsage(total.cost, entry.note)), 1, 0);
  		this.cacheWarmingNotice = { component, total, note: entry.note };
@@ -244,7 +252,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(component);
  	}
  
-@@ -4471,7 +4465,7 @@ export class InteractiveMode {
+@@ -4471,7 +4464,7 @@ export class InteractiveMode {
  		const tokens = usage.input + usage.output + usage.cacheRead + usage.cacheWrite;
  		const cost = usage.cost.total >= 0.01 ? ` (~$${usage.cost.total.toFixed(2)})` : "";
  		const label = notice.kind === "compaction" ? "Compaction" : "Branch summary";
@@ -253,7 +261,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(
  			new ThemedText(() => theme.fg("warning", `${label}: ${formatTokens(tokens)} tokens billed${cost}`), 1, 0),
  		);
-@@ -4499,7 +4493,7 @@ export class InteractiveMode {
+@@ -4499,7 +4492,7 @@ export class InteractiveMode {
  		const { provider, noun: nouns } = dropped.diagnostic;
  		const noun = nouns[dropped.count === 1 ? 0 : 1];
  		const reasons = dropped.reasons.length > 0 ? `: ${dropped.reasons.join(", ")}` : "";
@@ -262,7 +270,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(
  			new ThemedText(
  				() => theme.fg("warning", `${provider} dropped ${dropped.count} ${noun}${reasons} (details in session)`),
-@@ -4533,7 +4527,7 @@ export class InteractiveMode {
+@@ -4533,7 +4526,7 @@ export class InteractiveMode {
  		} else if (miss.idleMs >= CACHE_TTL_MS) {
  			label = `Cache miss after ${Math.round(miss.idleMs / 60_000)}m idle`;
  		}
@@ -271,7 +279,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(new ThemedText(() => theme.fg("warning", `${label}: ${reBilled}`), 1, 0));
  	}
  
-@@ -4560,7 +4554,7 @@ export class InteractiveMode {
+@@ -4560,7 +4553,7 @@ export class InteractiveMode {
  		}
  
  		if (this.chatContainer.children.length > 0) {
@@ -280,7 +288,7 @@ index 369109efda..a7db8e147d 100644
  		}
  		this.chatContainer.addChild(
  			new ThemedText(
-@@ -4993,13 +4987,13 @@ export class InteractiveMode {
+@@ -4993,13 +4986,13 @@ export class InteractiveMode {
  	}
  
  	showError(errorMessage: string): void {
@@ -296,7 +304,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(new ThemedText(() => theme.fg("warning", `Warning: ${warningMessage}`), 1, 0));
  		this.ui.requestRender();
  	}
-@@ -5017,17 +5011,17 @@ export class InteractiveMode {
+@@ -5017,17 +5010,17 @@ export class InteractiveMode {
  		};
  		const note = release.note?.trim();
  
@@ -317,7 +325,7 @@ index 369109efda..a7db8e147d 100644
  		}
  		this.chatContainer.addChild(new ThemedText(changelogLine, 1, 0));
  		this.chatContainer.addChild(new DynamicBorder((text) => theme.fg("warning", text)));
-@@ -5040,7 +5034,7 @@ export class InteractiveMode {
+@@ -5040,7 +5033,7 @@ export class InteractiveMode {
  			theme.fg("accent", `${APP_NAME} update --extensions`);
  		const packageLines = packages.map((pkg) => `- ${pkg}`).join("\n");
  
@@ -326,7 +334,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(new DynamicBorder((text) => theme.fg("warning", text)));
  		this.chatContainer.addChild(
  			new ThemedText(
-@@ -5098,7 +5092,7 @@ export class InteractiveMode {
+@@ -5098,7 +5091,7 @@ export class InteractiveMode {
  		}
  		const { steering: steeringMessages, followUp: followUpMessages } = this.getAllQueuedMessages();
  		if (steeringMessages.length > 0 || followUpMessages.length > 0) {
@@ -335,7 +343,7 @@ index 369109efda..a7db8e147d 100644
  			for (const message of steeringMessages) {
  				const text = theme.fg("dim", `Steering: ${message}`);
  				this.pendingMessagesContainer.addChild(new TruncatedText(text, 1, 0));
-@@ -6027,7 +6021,7 @@ export class InteractiveMode {
+@@ -6027,7 +6020,7 @@ export class InteractiveMode {
  						this.defaultEditor.onEscape = () => {
  							this.session.abortBranchSummary();
  						};
@@ -344,7 +352,7 @@ index 369109efda..a7db8e147d 100644
  						this.showStatusIndicator(new BranchSummaryStatusIndicator(this.ui));
  						showingSummaryIndicator = true;
  						this.ui.requestRender();
-@@ -6866,7 +6860,7 @@ export class InteractiveMode {
+@@ -6866,7 +6859,7 @@ export class InteractiveMode {
  		const reloadBox = new Container();
  		const borderColor = (s: string) => theme.fg("border", s);
  		reloadBox.addChild(new DynamicBorder(borderColor));
@@ -353,7 +361,7 @@ index 369109efda..a7db8e147d 100644
  		reloadBox.addChild(
  			new ThemedText(
  				() => theme.fg("muted", "Reloading keybindings, extensions, skills, prompts, themes, and context files..."),
-@@ -6874,7 +6868,7 @@ export class InteractiveMode {
+@@ -6874,7 +6867,7 @@ export class InteractiveMode {
  				0,
  			),
  		);
@@ -362,7 +370,7 @@ index 369109efda..a7db8e147d 100644
  		reloadBox.addChild(new DynamicBorder(borderColor));
  
  		const previousEditor = this.editor;
-@@ -7101,7 +7095,7 @@ export class InteractiveMode {
+@@ -7101,7 +7094,7 @@ export class InteractiveMode {
  		if (!name) {
  			const currentName = this.sessionManager.getSessionName();
  			if (currentName) {
@@ -371,7 +379,7 @@ index 369109efda..a7db8e147d 100644
  				this.chatContainer.addChild(new ThemedText(() => theme.fg("dim", `Session name: ${currentName}`), 1, 0));
  			} else {
  				this.showWarning("Usage: /name <name>");
-@@ -7115,7 +7109,7 @@ export class InteractiveMode {
+@@ -7115,7 +7108,7 @@ export class InteractiveMode {
  		if (sessionName !== name) {
  			this.showWarning(`Session name was normalized from ${JSON.stringify(name)} to ${JSON.stringify(sessionName)}`);
  		}
@@ -380,7 +388,7 @@ index 369109efda..a7db8e147d 100644
  		const displayName = sessionName ?? name;
  		this.chatContainer.addChild(new ThemedText(() => theme.fg("dim", `Session name set: ${displayName}`), 1, 0));
  		this.ui.requestRender();
-@@ -7197,7 +7191,7 @@ export class InteractiveMode {
+@@ -7197,7 +7190,7 @@ export class InteractiveMode {
  			return info;
  		};
  
@@ -389,7 +397,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(new ThemedText(renderInfo, 1, 0));
  		this.ui.requestRender();
  	}
-@@ -7214,10 +7208,10 @@ export class InteractiveMode {
+@@ -7214,10 +7207,10 @@ export class InteractiveMode {
  						.join("\n\n")
  				: "No changelog entries found.";
  
@@ -402,7 +410,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(this.createChangelogMarkdown(changelogMarkdown, 1, 1));
  		this.chatContainer.addChild(new DynamicBorder());
  		this.ui.requestRender();
-@@ -7347,10 +7341,10 @@ export class InteractiveMode {
+@@ -7347,10 +7340,10 @@ export class InteractiveMode {
  			}
  		}
  
@@ -415,7 +423,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(new Markdown(hotkeys.trim(), 1, 1, this.getMarkdownThemeWithSettings()));
  		this.chatContainer.addChild(new DynamicBorder());
  		this.ui.requestRender();
-@@ -7363,7 +7357,7 @@ export class InteractiveMode {
+@@ -7363,7 +7356,7 @@ export class InteractiveMode {
  			if (result.cancelled) {
  				return;
  			}
@@ -424,7 +432,7 @@ index 369109efda..a7db8e147d 100644
  			this.chatContainer.addChild(new ThemedText(() => theme.fg("accent", "✓ New session started"), 1, 1));
  			this.ui.requestRender();
  		} catch (error: unknown) {
-@@ -7397,7 +7391,7 @@ export class InteractiveMode {
+@@ -7397,7 +7390,7 @@ export class InteractiveMode {
  		fs.mkdirSync(path.dirname(debugLogPath), { recursive: true });
  		fs.writeFileSync(debugLogPath, debugData);
  
@@ -433,7 +441,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(
  			new ThemedText(() => `${theme.fg("accent", "✓ Debug log written")}\n${theme.fg("muted", debugLogPath)}`, 1, 1),
  		);
-@@ -7406,7 +7400,7 @@ export class InteractiveMode {
+@@ -7406,7 +7399,7 @@ export class InteractiveMode {
  
  	private handleArminSaysHi(): void {
  		if (playArmin3d(this.renderer)) return;
@@ -442,7 +450,7 @@ index 369109efda..a7db8e147d 100644
  		this.chatContainer.addChild(new ArminComponent(this.ui));
  		this.ui.requestRender();
  	}
-@@ -7424,7 +7418,7 @@ export class InteractiveMode {
+@@ -7424,7 +7417,7 @@ export class InteractiveMode {
  	}
  
  	private handleDementedDelves(): void {

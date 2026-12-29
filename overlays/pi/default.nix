@@ -57,6 +57,7 @@ let
     ./compact-30-custom-message-spacers.patch
     ./compact-31-custom-entry-depad.patch
     ./compact-32-custom-entry-spacers.patch
+    ./compact-33-compacted-history-notice-depad-spacers.patch
 
     ./clipboard-primary-selection.patch
     ./fullscreen-clipboard-paste.patch
