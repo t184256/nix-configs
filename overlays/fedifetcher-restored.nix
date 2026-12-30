@@ -5,6 +5,7 @@ _: super:
     pname = "fedifetcher";
     version = "7.1.17";
     format = "other";
+    dontCheckPythonMetadata = true;  # because of format = "other"
 
     src = super.fetchFromGitHub {
       owner = "nanos";
