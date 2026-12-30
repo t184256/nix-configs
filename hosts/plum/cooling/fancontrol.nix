@@ -1,7 +1,9 @@
 { pkgs, ... }:
 
 let
-  py = pkgs.python3.withPackages (ps: [ ps.nvidia-ml-py ps.pysensors ]);
+  pysensors = ps:  # upstream dist-info is named "sensors", not "pysensors"
+    ps.pysensors.overrideAttrs (_: { dontCheckPythonMetadata = true; });
+  py = pkgs.python3.withPackages (ps: [ ps.nvidia-ml-py (pysensors ps) ]);
   src = pkgs.runCommand "fancontrol-src" { } ''
     mkdir $out
     cp ${./fancontrol.py} $out/fancontrol.py
