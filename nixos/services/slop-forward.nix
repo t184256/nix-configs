@@ -53,7 +53,7 @@ let
       } // extraLocation;
     } // extraLocations // {
       "/custom-auth" = {
-        proxyPass = "http://unix:/run/custom-auth.sock:/";
+        proxyPass = "http://unix:/run/custom-auth.sock";
         extraConfig = ''
           proxy_pass_request_body off;
           proxy_set_header Content-Length "";

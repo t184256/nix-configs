@@ -12,7 +12,7 @@
           tryFiles = "$uri @fallback";
           extraConfig = ''
             location /pub/key/pgp {
-              add_header Content-Type text/plain;
+              types {} default_type text/plain;
             }
           '';
         };

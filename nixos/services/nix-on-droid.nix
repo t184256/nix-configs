@@ -18,7 +18,7 @@
       locations."/".extraConfig = ''
         autoindex on;
         location ~* \.apk$ {
-          add_header Content-Type application/vnd.android.package-archive;
+          types {} default_type application/vnd.android.package-archive;
           add_header Content-Disposition "attachment";
         }
       '';

@@ -15,19 +15,11 @@
     virtualHosts."lemmy.unboiled.info" = {
       enableACME = true;
       forceSSL = true;
+      # static proxyPass is not possible, since the backend is selected via map
+      # set proxy_pass explicitly instead
       # needed for recommendedProxySettings to take an effect
-      #locations."/".proxyPass = "http://127.0.0.1:1284";
-      # but cannot be specified dynamically,
-      # therefore I have to be explicit belo
       locations."/".extraConfig = ''
-        set $proxpass "http://127.0.0.1:1284";
-        if ($http_accept ~ "^application/.*$") {
-          set $proxpass "http://127.0.0.1:8536";
-        }
-        if ($request_method = POST) {
-          set $proxpass "http://127.0.0.1:8536";
-        }
-        proxy_pass $proxpass;
+        proxy_pass $lemmy_backend;
         rewrite ^(.+)/+$ $1 permanent;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -60,6 +52,20 @@
     };
     appendHttpConfig = ''
       limit_req_zone $binary_remote_addr zone=lemmy_ratelimit:1m rate=10r/s;
+      map $http_accept $lemmy_api_by_accept {
+        ~^application/ 1;
+        default 0;
+      }
+      map $request_method $lemmy_api_by_method {
+        POST 1;
+        default 0;
+      }
+      map "$lemmy_api_by_accept$lemmy_api_by_method" $lemmy_backend {
+        10 "http://127.0.0.1:8536";
+        01 "http://127.0.0.1:8536";
+        11 "http://127.0.0.1:8536";
+        default "http://127.0.0.1:1284";
+      }
     '';  # TODO: 1r/s
   };
   systemd = {
