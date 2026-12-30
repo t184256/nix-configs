@@ -44,11 +44,15 @@ in {
     hardware.graphics.enable = true;
 
     # Restore monitors.xml from /mnt/persist at boot (impermanence#147)
+    # Run as monk so ~/.config and monitors.xml are created user-owned.
+    # Should probably be a user service...
     systemd.services.monitors-xml = {
       description = "Restore monitors.xml from /mnt/persist";
       wantedBy = [ "multi-user.target" ];
       after = [ "local-fs.target" ];
       serviceConfig.Type = "oneshot";
+      serviceConfig.User = "monk";
+      serviceConfig.Group = "users";
       script = ''
         src=/mnt/persist/home/monk/.config/monitors.xml
         dst=/home/monk/.config/monitors.xml
