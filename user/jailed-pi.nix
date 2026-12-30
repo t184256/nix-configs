@@ -328,6 +328,14 @@ let
     CONTAINER_EXECUTABLE=podman
   '';
 
+  jailFontsConf = pkgs.writeText "fonts.conf" ''<fontconfig>
+    <dir>${pkgs.dejavu_fonts}/share/fonts</dir></fontconfig>'';
+
+  chromium-lazy = pkgs.writeShellScript "chromium-lazy" ''
+    exe=$(nix build --no-link --print-out-paths 'nixpkgs#chromium')
+    exec "$exe/bin/chromium" "$@"
+  '';  # I only want it on-demand
+
   agentsMd = pkgs.writeText "AGENTS.md" ''
     ## Action mode vs investigating vs going autonomous
 
@@ -527,6 +535,10 @@ let
         "\"unix:///run/user/$(id -u)/podman/podman-machine-default-api.sock\"";
       NIX_PACKAGE_SEARCH_EXPERIMENTAL = "true";
       NIX_PACKAGE_SEARCH_CACHE_FOLDER_ABSOLUTE_PATH = "/var/cache/nps";
+      FONTCONFIG_FILE = "${jailFontsConf}";
+      AGENT_BROWSER_EXECUTABLE_PATH = chromium-lazy;
+      AGENT_BROWSER_HEADED = "true";  # max realism
+      AGENT_BROWSER_ARGS = "--no-sandbox,--disable-gpu";
     };
     enableNix = true;
     enableGitWorktrees = true;  # bind the shared .git rw
@@ -539,6 +551,7 @@ let
       nps
       nix-search-tv
       draftcve
+      agent-browser xvfb
     ];
     baseJailOptions = jailedAgentsLib.commonJailOptions ++ extraJailOpts;
   };
