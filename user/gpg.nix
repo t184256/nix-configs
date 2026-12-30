@@ -6,7 +6,11 @@
   programs.password-store = {
     enable = true;
     package = if config.system.noGraphics
-      then pkgs.pass.override { x11Support = false; }
+      then pkgs.pass.override {
+        x11Support = false;
+        waylandSupport = false;
+        dmenuSupport = false;
+      }
       else pkgs.pass-wayland;
     settings.PASSWORD_STORE_DIR = "${config.xdg.dataHome}/password-store";
   };
